@@ -29,31 +29,34 @@ h1, h2, h3, p, figure { margin: 0; }
 .figure-head p { color: var(--sub); font-size: 14px; margin-top: 3px; }
 
 .controls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px 22px; padding: 4px 26px 16px; border-bottom: 1px solid var(--line); }
-.controls > label, .year-control { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 650; color: var(--sub); }
-.year-control { flex: 1 1 100%; min-width: 0; margin: 0; padding: 0; border: 0; }
-.year-control legend { padding: 0; margin-bottom: 4px; }
-.year-buttons { display: flex; flex-wrap: wrap; gap: 4px; }
-.year-buttons button { min-width: 50px; min-height: 34px; padding: 6px 8px; border: 1px solid #aab8ae; border-radius: 4px; background: #fffefa; color: var(--ink); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
-.year-buttons button:hover:not(:disabled) { background: var(--soft); }
-.year-buttons button[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
-.year-buttons button:disabled { color: #9aa79f; border-style: dashed; background: transparent; cursor: not-allowed; }
+.controls label, .state-picker { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 650; color: var(--sub); }
+.controls > label:first-child { flex: 1 1 250px; max-width: 420px; min-width: 0; }
+.controls > label:nth-child(2) { flex: 0 0 auto; }
+.income-settings { flex: 1 1 100%; font-size: 13px; color: var(--sub); }
+.income-settings summary { cursor: pointer; font-weight: 650; width: fit-content; color: var(--teal); }
+.income-settings .income-fields { display: flex; flex-wrap: wrap; gap: 10px 18px; padding-top: 10px; }
+.income-settings label { min-width: 0; }
 select, button { font-family: var(--sans); }
 select { border: 1px solid #aab8ae; border-radius: 4px; color: var(--ink); background-color: #fffefa; padding: 6px 30px 6px 9px; font-size: 13px; min-height: 36px; max-width: 100%; cursor: pointer; }
 select:focus { outline: none; border-color: var(--teal); }
 
-.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
-.tile { min-width: 0; padding: 13px 18px 13px 26px; border-left: 1px solid var(--line); }
-.tile:first-child { border-left: 0; }
-.tile-value { margin-top: 3px; font: 650 26px/1.2 var(--sans); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.tile-note { margin-top: 1px; color: var(--sub); font-size: 12.5px; line-height: 1.45; }
+.chart-correlation { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 10px; margin-top: 7px; color: var(--sub); font-size: 12px; }
+.chart-correlation strong { color: var(--ink); font-size: 19px; font-variant-numeric: tabular-nums; }
+.coverage { border-bottom: 1px solid var(--line); }
+.coverage p { margin-top: 6px; }
+.state-disclosure { border-bottom: 1px solid var(--line); }
+.state-disclosure .state-picker { max-width: 250px; margin-top: 12px; }
+.state-disclosure .details { padding: 14px 0 5px; background: transparent; border: 0; }
 
 .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .chart { min-width: 0; padding: 16px 18px 4px 26px; }
 .chart + .chart { border-left: 1px solid var(--line); padding-left: 22px; }
 .chart h3 { font: 650 16px/1.3 var(--sans); letter-spacing: -0.02em; margin-top: 3px; }
-.chart figcaption .tiny { margin-top: 2px; min-height: 54px; }
-.chart figcaption .selection-note { min-height: 1.5em; color: var(--accent); font-weight: 650; }
-@media (max-width: 900px) { .chart figcaption .tiny:not(.selection-note) { min-height: 0; } }
+.chart figcaption .tiny { margin-top: 3px; }
+.chart figcaption .selection-note { color: var(--accent); font-weight: 650; }
+.chart figcaption .selection-note:empty { display: none; }
+.chart figcaption { min-height: 120px; }
+@media (max-width: 900px) { .chart figcaption { min-height: 0; } }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; margin-top: 4px; }
 .grid line { stroke: #e3e9e1; }
 .grid .domain { display: none; }
@@ -132,9 +135,6 @@ tbody tr.selected > * { background: #e8efe5; }
 
 @media (max-width: 900px) {
   .wrap { width: calc(100% - 48px); }
-  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tile:nth-child(3) { border-left: 0; }
-  .tile:nth-child(n + 3) { border-top: 1px solid var(--line); }
   .charts { grid-template-columns: 1fr; }
   .chart + .chart { border-left: 0; border-top: 1px solid var(--line); padding-left: 26px; }
   .details { grid-template-columns: 1fr; }
@@ -143,9 +143,8 @@ tbody tr.selected > * { background: #e8efe5; }
   .wrap { width: calc(100% - 28px); }
   .figure-head { padding: 15px 14px 9px; }
   .controls { padding: 3px 14px 13px; gap: 10px 12px; }
-  .controls > label { flex: 1 1 100%; }
-  .tile { padding: 11px 12px 11px 14px; }
-  .tile-value { font-size: 22px; }
+  .controls > label:first-child { flex: 1 1 100%; max-width: none; }
+  .income-settings .income-fields > label { flex: 1 1 100%; }
   .chart, .chart + .chart { padding: 12px 8px 4px 14px; }
   .details { padding: 16px 14px; }
   .table-disclosure, .chart-key { padding-inline: 14px; }
@@ -172,36 +171,14 @@ tbody tr.selected > * { background: #e8efe5; }
 
     <div class="controls">
       <label>Health behavior <select id="sc-behavior"></select></label>
-      <label>Lower-income group <select id="sc-low"></select></label>
-      <label>Higher-income group <select id="sc-high"></select></label>
-      <label>Find a state <select id="sc-state"></select></label>
-      <fieldset class="year-control">
-        <legend>Survey year</legend>
-        <div class="year-buttons" id="sc-year"></div>
-      </fieldset>
-    </div>
-
-    <div class="tiles" role="group" aria-label="Summary for the selected behavior, year and income groups">
-      <div class="tile">
-        <span class="label">Across states</span>
-        <div class="tile-value" id="tile-r1"></div>
-        <p class="tile-note" id="tile-r1-note"></p>
-      </div>
-      <div class="tile">
-        <span class="label">Income gaps</span>
-        <div class="tile-value" id="tile-r2"></div>
-        <p class="tile-note" id="tile-r2-note"></p>
-      </div>
-      <div class="tile">
-        <span class="label">States with higher obesity at lower incomes</span>
-        <div class="tile-value" id="tile-share"></div>
-        <p class="tile-note" id="tile-share-note"></p>
-      </div>
-      <div class="tile">
-        <span class="label">States in income-gap chart</span>
-        <div class="tile-value" id="tile-count"></div>
-        <p class="tile-note" id="tile-missing"></p>
-      </div>
+      <label>Survey year <select id="sc-year"></select></label>
+      <details class="income-settings">
+        <summary>Change income groups</summary>
+        <div class="income-fields">
+          <label>Lower-income group <select id="sc-low"></select></label>
+          <label>Higher-income group <select id="sc-high"></select></label>
+        </div>
+      </details>
     </div>
 
     <div class="charts">
@@ -210,6 +187,7 @@ tbody tr.selected > * { background: #e8efe5; }
           <span class="label">1 · Across states, all adults</span>
           <h3 id="c1-title"></h3>
           <p class="tiny" id="c1-help"></p>
+          <p class="chart-correlation"><strong id="tile-r1"></strong><span id="tile-r1-note"></span></p>
           <p class="tiny selection-note" id="sc-left-selection" aria-live="polite"></p>
         </figcaption>
         <svg id="sc-left" role="img"></svg>
@@ -219,6 +197,7 @@ tbody tr.selected > * { background: #e8efe5; }
           <span class="label">2 · Within states, between income groups</span>
           <h3 id="c2-title"></h3>
           <p class="tiny" id="c2-help"></p>
+          <p class="chart-correlation"><strong id="tile-r2"></strong><span id="tile-r2-note"></span></p>
           <p class="tiny selection-note" id="sc-right-selection" aria-live="polite"></p>
         </figcaption>
         <svg id="sc-right" role="img"></svg>
@@ -232,7 +211,10 @@ tbody tr.selected > * { background: #e8efe5; }
       <span><i class="key-zero"></i>No gap</span>
     </p>
 
-    <div class="details" aria-live="polite">
+    <details class="table-disclosure state-disclosure" id="sc-state-details">
+      <summary>Explore a state: <span id="sc-selected-name"></span></summary>
+      <label class="state-picker">Find a state <select id="sc-state"></select></label>
+      <div class="details" aria-live="polite">
       <div class="details-head">
         <span class="label">Selected state</span>
         <h3 id="sc-place"></h3>
@@ -242,9 +224,16 @@ tbody tr.selected > * { background: #e8efe5; }
       <div class="details-table" id="sc-details-table">
         <div class="detail-options"><label><input type="checkbox" id="sc-show-stats" aria-controls="sc-detail"> Show confidence intervals &amp; sample sizes</label></div>
         <div class="table-scroll flat"><table id="sc-detail"><caption class="sr" id="sc-detail-caption"></caption><thead></thead><tbody></tbody></table></div>
-        <p class="tiny" id="sc-gap-note">Income gap = lower-income rate minus higher-income rate. pp = percentage points.</p>
+        <p class="tiny" id="sc-gap-note">pp = percentage points.</p>
       </div>
-    </div>
+      </div>
+    </details>
+
+    <details class="table-disclosure coverage">
+      <summary>Data coverage and obesity gaps</summary>
+      <p><strong id="tile-share"></strong> states have higher obesity prevalence in the lower-income group. <span id="tile-share-note"></span></p>
+      <p><strong id="tile-count"></strong> states appear in the income-gap chart. <span id="tile-missing"></span></p>
+    </details>
 
     <details class="table-disclosure">
       <summary>View all state data</summary>
@@ -266,7 +255,7 @@ tbody tr.selected > * { background: #e8efe5; }
 // Data
 if (typeof d3 === "undefined") {
   document.getElementById("sc-sub").textContent =
-    "D3 could not load. Connect to the internet and rerun the Colab cell, then reopen the HTML.";
+    "D3 could not load. Check your internet connection and reload the page.";
   return;
 }
 const DATA = JSON.parse(document.getElementById("survey-data").textContent);
@@ -615,9 +604,9 @@ function renderText() {
   const m = measures.get(view.behavior), low = groupLabel(view.low), high = groupLabel(view.high);
   id("sc-sub").textContent = `${m.label} · ${view.year} · ${low} vs. ${high}`;
   id("c1-title").textContent = `${m.label} vs. adult obesity`;
-  id("c1-help").textContent = "Each dot represents a state, comparing the prevalence of the selected health behavior with adult obesity prevalence.";
+  id("c1-help").textContent = "Each dot compares a state's overall behavior and obesity rates.";
   id("c2-title").textContent = "Health behavior and obesity gaps by income";
-  id("c2-help").textContent = "Each dot represents a state. Gaps are lower-income rates minus higher-income rates, in percentage points. Positive values indicate higher rates in the lower-income group.";
+  id("c2-help").textContent = "Gaps are lower-income minus higher-income rates (pp). Positive values mean higher rates at lower incomes.";
 }
 
 function renderTiles(list) {
@@ -653,6 +642,7 @@ function renderDetails(list) {
   const code = view.state, low = groupLabel(view.low), high = groupLabel(view.high);
   const d = point(view.year, code), us = point(view.year, NATION);
   id("sc-place").textContent = d.name;
+  id("sc-selected-name").textContent = d.name;
   id("sc-detail-caption").textContent = `Estimates for ${d.name} and the United States, ${view.year}`;
 
   id("sc-summary").textContent = d.y2 != null
@@ -763,8 +753,7 @@ options("#sc-low", incomeGroups.map((g) => [g.key, g.label]));
 options("#sc-high", incomeGroups.map((g) => [g.key, g.label]));
 options("#sc-state", [["", "Choose a state…"], ...stateList.map((s) => [s.code, s.name])]);
 
-const yearButtons = d3.select("#sc-year").selectAll("button").data(years).join("button")
-  .attr("type", "button").text((y) => y).on("click", (event, y) => { view.year = y; render(); });
+d3.select("#sc-year").on("change", (event) => { view.year = Number(event.target.value); render(); });
 
 // Keep the lower income bracket below the higher bracket.
 function syncIncomeOptions() {
@@ -781,10 +770,8 @@ function ensureYear() {
 }
 function renderControls() {
   const available = new Set(measures.get(view.behavior).years);
-  yearButtons
-    .attr("aria-pressed", (y) => String(y === view.year))
-    .property("disabled", (y) => !available.has(y))
-    .attr("title", (y) => (available.has(y) ? null : "Not asked this year"));
+  options("#sc-year", years.filter(y => available.has(y)).map(y => [y, y]));
+  d3.select("#sc-year").property("value", view.year);
   d3.select("#sc-behavior").property("value", view.behavior);
   d3.select("#sc-state").property("value", view.state ?? "");
   syncIncomeOptions();
@@ -798,6 +785,7 @@ d3.select("#sc-state").on("change", (event) => { if (event.target.value) selectS
 function selectState(code) {
   if (!statesByCode.has(code) || code === NATION) return;
   view.state = code;
+  id("sc-state-details").open = true;
   const list = pointsFor(view.year);
   renderDetails(list);
   renderControls();
