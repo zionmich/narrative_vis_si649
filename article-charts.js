@@ -2,7 +2,7 @@
 // Data: the shared BRFSS extract (data/brfss.csv), adult obesity (Q036) by household income.
 (async function () {
   const LOW = "INCLESS15", HIGH = "INC75PLUS", ALL = "OVERALL";
-  const COLOR = { [LOW]: "#176963", [HIGH]: "#c0602c" };
+  const COLOR = { [LOW]: "var(--teal)", [HIGH]: "var(--accent)" };
   const LABEL = { [LOW]: "Under $15,000", [HIGH]: "$75,000 or more" };
   const NAMES = { AL: "Alabama", NJ: "New Jersey", ND: "North Dakota" };
   const fmt = d3.format(".1f");

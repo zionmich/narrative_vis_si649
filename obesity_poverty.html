@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Poverty, Food Insecurity, Obesity</title>
   <!-- Serve via HTTP(S), including GitHub Pages. -->
-  <style>
+  <link rel="stylesheet" href="palette.css">
+<style>
     :root {
       color-scheme: light;
       --surface: #fffefa;
@@ -15,9 +16,9 @@
       --text-muted: #6f6e69;
       --grid: #e7e6e2;
       --axis: #b9b8b2;
-      --obesity: #257de0;      /* categorical slot 1 */
-      --insecure: #f47230;     /* categorical slot 2 */
-      --povbar: #c9c8c2;       /* neutral: poverty is the sort key, not a third series */
+      --obesity: var(--teal);
+      --insecure: var(--accent);
+      --povbar: #c4cec5;       /* neutral poverty bars */
       --link: #d2d1cb;
       --stroke: #fcfcfb;
     }
@@ -25,13 +26,13 @@
       :root:not([data-theme="light"]) {
         color-scheme: dark;
         --surface: #1a1a19; --band: #242423; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #9a9993;
-        --grid: #2e2e2c; --axis: #4a4a47; --obesity: #338ced; --insecure: #e76624; --povbar: #4a4a47; --link: #3d3d3a; --stroke: #1a1a19;
+        --grid: #2e2e2c; --axis: #4a4a47; --obesity: #86c2b2; --insecure: #eaa779; --povbar: #556762; --link: #3d3d3a; --stroke: #1a1a19;
       }
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
       --surface: #1a1a19; --band: #242423; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #9a9993;
-      --grid: #2e2e2c; --axis: #4a4a47; --obesity: #338ced; --insecure: #e76624; --povbar: #4a4a47; --link: #3d3d3a; --stroke: #1a1a19;
+      --grid: #2e2e2c; --axis: #4a4a47; --obesity: #86c2b2; --insecure: #eaa779; --povbar: #556762; --link: #3d3d3a; --stroke: #1a1a19;
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--surface); color: var(--text-primary);
@@ -80,10 +81,10 @@
     footer { margin-top: 28px; font-size: 13px; color: var(--text-muted); max-width: 680px; }
     footer li { margin-bottom: 4px; }
     #load-error { display: none; background: var(--band); border-radius: 10px; padding: 12px 16px; }
-    .home-back { display: inline-flex; align-items: center; margin-bottom: 18px; padding: 7px 13px; border: 1px solid #176963; border-radius: 4px; color: #176963; background: #fffefa; font-size: 13px; font-weight: 650; text-decoration: none; }
+    .home-back { display: inline-flex; align-items: center; margin-bottom: 18px; padding: 7px 13px; border: 1px solid var(--teal); border-radius: 4px; color: var(--teal); background: #fffefa; font-size: 13px; font-weight: 650; text-decoration: none; }
     .home-back:hover { background: #eaf1e9; }
     .home-back[hidden] { display: none; }
-    .home-back:focus-visible { outline: 3px solid #b74621; outline-offset: 3px; }
+    .home-back:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
     @media print { .home-back { display: none; } }
   </style>
 </head>

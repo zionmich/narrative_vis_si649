@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="An interactive map of adult obesity in the 50 states by survey year and household income, from the CDC's Behavioral Risk Factor Surveillance System.">
 <title>Where is adult obesity highest? An interactive state map</title>
+<link rel="stylesheet" href="palette.css">
 <style>
 :root {
   --paper: #ffffff;
@@ -13,7 +14,7 @@
   --sub: #465b5a;
   --faint: #576866;
   --line: #cdd6cd;
-  --teal: #176963;
+  
   --soft: #eaf1e9;
   --serif: "DM Serif Text", Georgia, serif;
   --sans: "DM Sans", Arial, sans-serif;
@@ -39,7 +40,7 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #b74621;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 select:focus {
@@ -932,7 +933,8 @@ const estimates = d3.index(
 
 // Everything the reader can change lives in this one object.
 const view = { year: d3.max(years), metric: groups[0].key, state: null, sortKey: "rank", sortDirection: "asc" };
-const gapColors = ["#b35806", "#f1a340", "#f4f2e9", "#80bda1", "#17654f"];
+// Fixed sequential classes for the signed income gap, from light to dark.
+const gapColors = ["#fae9d8", "#eac6a3", "#d79865", "#b86c3b", "#88401e"];
 const gapLabels = ["Below −5 pp", "−5 to below −1 pp", "−1 to +1 pp", "Above +1 to +5 pp", "Above +5 pp"];
 const gapColor = (v) => gapColors[v < -5 ? 0 : v < -1 ? 1 : v <= 1 ? 2 : v <= 5 ? 3 : 4];
 
@@ -1149,7 +1151,7 @@ function renderLegend() {
     .style("background-color", i => colors[i] || null);
   legend.selectAll("span").data(d => [d]).join("span").text(d => d);
   id("map-legend-note").textContent = isGap
-    ? "Orange: higher-income adults have higher obesity prevalence. Green: lower-income adults have higher prevalence. Neutral: difference within 1 percentage point (pp)."
+    ? "Darker copper indicates a larger signed income gap. Negative values mean higher obesity prevalence among higher-income adults; positive values mean higher prevalence among lower-income adults."
     : "Fixed obesity prevalence classes across all survey years.";
 }
 

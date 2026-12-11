@@ -32,10 +32,12 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
   }
   const shortMoney=v=>"$"+d3.format(",.0f")(v/1000)+"k";
   const missing = "#d7d9d5";
+  const obesityColors = ["#e4ecdf", "#84b794", "#15594e"];
+  const incomeColors = ["var(--county-income-light)", "var(--county-income-mid)", "var(--county-income-dark)"];
   function color(d) {
     const o = Number.isFinite(d.obesity), i = Number.isFinite(d.income);
-    if(mode==="obesity") return o ? ["#dbe9da","#85b69a","#17654f"][oi(d.obesity)] : missing;
-    if(mode==="income") return i ? ["#d9e5ec","#82adca","#276b9e"][ii(d.income)] : missing;
+    if(mode==="obesity") return o ? obesityColors[oi(d.obesity)] : missing;
+    if(mode==="income") return i ? incomeColors[ii(d.income)] : missing;
     return o&&i ? palette[oi(d.obesity)][ii(d.income)] : missing;
   }
   function matching(d) {
@@ -64,10 +66,10 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
     svg.append("text").attr("x",190).attr("y",229).attr("text-anchor","middle").attr("font-size",10).attr("fill","#465b5a").text("Annual household income ($)");
     const values=brackets.map(([g,label])=>({g,label,v:survey.get([year,code,g].join("|"))??null}));
     const line=d3.line().defined(p=>Number.isFinite(p.v)).x(p=>x(p.g)).y(p=>y(p.v));
-    svg.append("path").attr("d",line(values)).attr("fill","none").attr("stroke","#176963").attr("stroke-width",2.5);
+    svg.append("path").attr("d",line(values)).attr("fill","none").attr("stroke","var(--teal)").attr("stroke-width",2.5);
     const valid=values.filter(d=>Number.isFinite(d.v));
-    svg.selectAll("circle").data(valid).join("circle").attr("cx",d=>x(d.g)).attr("cy",d=>y(d.v)).attr("r",3.5).attr("fill","#176963").append("title").text(d=>name+" · "+d.label+" · "+pct(d.v));
-    svg.selectAll("text.value-label").data(valid).join("text").attr("class","value-label").attr("x",d=>x(d.g)).attr("y",d=>y(d.v)-10).attr("text-anchor","middle").attr("font-size",9).attr("stroke","#fff").attr("stroke-width",3).attr("stroke-linejoin","round").attr("paint-order","stroke").attr("fill","#176963").text(d=>pct(d.v));
+    svg.selectAll("circle").data(valid).join("circle").attr("cx",d=>x(d.g)).attr("cy",d=>y(d.v)).attr("r",3.5).attr("fill","var(--teal)").append("title").text(d=>name+" · "+d.label+" · "+pct(d.v));
+    svg.selectAll("text.value-label").data(valid).join("text").attr("class","value-label").attr("x",d=>x(d.g)).attr("y",d=>y(d.v)-10).attr("text-anchor","middle").attr("font-size",9).attr("stroke","#fff").attr("stroke-width",3).attr("stroke-linejoin","round").attr("paint-order","stroke").attr("fill","var(--teal)").text(d=>pct(d.v));
     $("profile-readout").textContent=name+" · "+year+" · "+valid.length+" of 6 income groups reporting";
   }
   // Public endpoints. Timeouts and partial-data handling keep the state view usable.
@@ -116,7 +118,7 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
     const root=d3.select("#county-key");root.selectAll("*").remove();
     const ol=["<30%","30–<40%","≥40%"], [lo,hi]=ii.domain(), il=["<"+shortMoney(lo),shortMoney(lo)+"–<"+shortMoney(hi),"≥"+shortMoney(hi)];
     const svg=root.append("svg").attr("viewBox",mode==="both"?"0 0 350 195":"0 0 350 83").attr("role","group").attr("aria-label","Map color legend; select a class to highlight matching counties");
-    const cells=mode==="both"?d3.cross([0,1,2],[0,1,2],(o,i)=>({o,i,c:palette[o][i]})):d3.range(3).map(k=>mode==="obesity"?{o:k,i:null,c:["#dbe9da","#85b69a","#17654f"][k]}:{o:null,i:k,c:["#d9e5ec","#82adca","#276b9e"][k]});
+    const cells=mode==="both"?d3.cross([0,1,2],[0,1,2],(o,i)=>({o,i,c:palette[o][i]})):d3.range(3).map(k=>mode==="obesity"?{o:k,i:null,c:obesityColors[k]}:{o:null,i:k,c:incomeColors[k]});
     const active=c=>filter&&c.o===filter.o&&c.i===filter.i;
     const label=c=>[c.o==null?null:ol[c.o]+" obesity",c.i==null?null:il[c.i]+" income"].filter(Boolean).join(", ");
     const marks=svg.selectAll("rect.swatch").data(cells).join("rect").attr("class","swatch").attr("x",(d,k)=>mode==="both"?91+d.i*83:60+k*83).attr("y",d=>mode==="both"?12+(2-d.o)*39:8).attr("width",mode==="both"?79:79).attr("height",mode==="both"?35:24).attr("fill",d=>d.c).attr("stroke",d=>active(d)?"#182f31":"#fff").attr("stroke-width",d=>active(d)?3:1).attr("tabindex",0).attr("role","button").attr("aria-label",label).attr("aria-pressed",d=>String(!!active(d))).style("cursor","pointer");

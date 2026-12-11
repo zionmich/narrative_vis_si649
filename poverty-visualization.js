@@ -3,8 +3,8 @@
 // ============================================================================
 // One row per state, ranked from the highest poverty rate (top) to the lowest.
 // Each row has two dots on one shared percent axis:
-//   orange = households that are food insecure (USDA ERS, 2021-23)
-//   blue   = adults with obesity (CDC BRFSS, 2024)
+//   copper = households that are food insecure (USDA ERS, 2021-23)
+//   teal   = adults with obesity (CDC BRFSS, 2024)
 // A gray bar beside each state name shows its poverty rate (Census SAIPE, 2023, via USDA ERS).
 // Shaded bands split the states into poverty thirds; dashed lines show each
 // third's average. A transparent overlay catches the mouse and shows a tooltip.
@@ -127,7 +127,7 @@ const pov = d3.scaleLinear()
     .range([0,povertyWidth]);
 
 
-// Color Scale - Maps each measure to its color (defined as CSS variables in index.html,
+// Color Scale - Maps each measure to its color (defined as CSS variables in obesity_poverty.html,
 // so dark mode works). Poverty stays gray: it is the sort key, not a third series.
 
 const color = d3.scaleOrdinal()
@@ -272,7 +272,7 @@ rows.filter(d=>d.obesity !=null)
     .attr('stroke','var(--link)')
     .attr('stroke-width',1.5);
 
-// Food insecurity dot (orange)
+// Food insecurity dot (copper)
 
 rows.append('circle')
     .attr('cx', d => x(d.foodInsecurity))
@@ -282,7 +282,7 @@ rows.append('circle')
     .attr('stroke', 'var(--surface)')
     .attr('stroke-width',1.5);
 
-// Obesity dot (blue), skipped when there is no estimate
+// Obesity dot (teal), skipped when there is no estimate
 
 rows.filter(d=> d.obesity != null)
     .append('circle')

@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Obesity and income | SI 649</title>
 <meta name="description" content="Where U.S. adult obesity is highest, how it differs by household income, and how poverty, food insecurity and everyday health behaviors fit into the picture.">
+<link rel="stylesheet" href="palette.css">
 <style>
-:root{color-scheme:light;--low:#176963;--high:#c0602c;--ink:#182f31;--teal:#176963;--line:#cdd6cd;--muted:#465b5a;--soft:#eaf1e9;--paper:#fffefa}
+:root{color-scheme:light;--low:var(--teal);--high:var(--accent);--ink:#182f31;--line:#cdd6cd;--muted:#465b5a;--soft:#eaf1e9;--paper:#fffefa}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 "DM Sans",Arial,sans-serif}
 a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
-a:focus-visible{outline:3px solid #b74621;outline-offset:2px}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 /* Masthead */
 header{border-bottom:1px solid var(--line)}
@@ -99,10 +100,10 @@ footer{max-width:680px;margin:40px auto 0;padding:18px 24px 32px;border-top:1px 
 .ac-value{font-size:13px;font-weight:700;fill:var(--ink);font-variant-numeric:tabular-nums}
 .ac-inbar{fill:#fff}
 .ac-tick{font-size:12px;fill:var(--muted)}
-.ac-gap{fill:#e7dccd;opacity:.75}
+.ac-gap{fill:#f1e1d3;opacity:.75}
 .ac-break{stroke:var(--ink);stroke-dasharray:4 4;stroke-width:1}
 .ac-note{font-size:12px;fill:var(--ink);font-weight:600}
-.ac-gaplabel{font-size:12px;font-weight:700;fill:#7a5a3a;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.ac-gaplabel{font-size:12px;font-weight:700;fill:#88401e;paint-order:stroke;stroke:#fff;stroke-width:3px}
 .ac-endlabel{font-size:13px;font-weight:700}
 .ac-rule{stroke:var(--ink);stroke-width:1;opacity:.5}
 .ac-tip{position:fixed;pointer-events:none;z-index:20;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:13px/1.45 "DM Sans",Arial,sans-serif;color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.12);transition:opacity .1s}
