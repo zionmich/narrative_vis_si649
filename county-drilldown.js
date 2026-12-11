@@ -15,12 +15,10 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
   const profileMax = Math.max(50, Math.ceil((d3.max([...survey.values()].filter(Number.isFinite))||50)/10)*10);
   let countyState = null, countyRows = [], selected = null, hovered = null, mode = "both", filter = null, request = 0, geometry = null, warning = "";
   const cache = new Map();
-  // Rows: increasing obesity. Columns: increasing median household income.
-  // Teal and copper blend where both measures are elevated.
   const palette = [
-    ["#f0eee8","#e7bd98","#bf7950"],
-    ["#a5cec2","#adab91","#987c67"],
-    ["#438b78","#49766b","#4b5147"]
+    ["#cbdbe7","#79aac9","#276b9e"],
+    ["#f1e3c6","#deb875","#ab751a"],
+    ["#e5ccd9","#c98eaf","#943862"]
   ];
   const oi = d3.scaleThreshold().domain([30,40]).range([0,1,2]);
   const ii = d3.scaleThreshold().domain([60000,90000]).range([0,1,2]);
@@ -132,12 +130,11 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
       il.forEach((v,i)=>svg.append("text").attr("x",130+i*83).attr("y",145).attr("text-anchor","middle").attr("font-size",11).text(v));
       svg.append("text").attr("x",213).attr("y",165).attr("text-anchor","middle").attr("font-size",12).text("Median household income →");
       svg.append("text").attr("transform","translate(10,68) rotate(-90)").attr("text-anchor","middle").attr("font-size",12).text("Obesity prevalence →");
-      svg.append("text").attr("x",175).attr("y",187).attr("text-anchor","middle").attr("font-size",10).text("Teal: higher obesity · copper: higher income");
+      svg.append("text").attr("x",175).attr("y",187).attr("text-anchor","middle").attr("font-size",10).text("Hue = obesity · saturation = income");
     }else{
       (mode==="obesity"?ol:il).forEach((v,i)=>svg.append("text").attr("x",99+i*83).attr("y",48).attr("text-anchor","middle").attr("font-size",11).text(v));
       svg.append("text").attr("x",175).attr("y",68).attr("text-anchor","middle").attr("font-size",12).text(mode==="obesity"?"Obesity prevalence":"Median household income");
     }
-    if(mode==="both")root.append("span").text("Darker shades indicate higher values along either axis. Mixed shades combine both measures.");
     if(mode!=="obesity")root.append("span").text("Income thresholds vary by state (approximate county terciles).");
     root.append("span").text("Gray = missing estimate");
     if(filter)root.append("button").attr("type","button").text("Clear legend selection").on("click",()=>{filter=null;renderLegend();highlight();});
