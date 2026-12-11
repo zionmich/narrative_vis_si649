@@ -40,8 +40,8 @@ function render(){
  const ordered=orderFor();
  const buttons=d3.select("#swamp-sort").selectAll("button").data(sorts).join("button").attr("type","button").attr("aria-pressed",d=>String(d[0]===sort)).text(d=>d[1]).on("click",(e,d)=>{if(sort!==d[0]){sort=d[0];render();}});
  if(!chart){buildChart(ordered);return;}
- const {y,marks,yAxisG,yAxis,bands,guide,tip}=chart;
- tip.style("opacity",0);guide.style("opacity",0);
+ const {y,marks,yAxisG,yAxis,bands,clear}=chart;
+ clear();
  y.domain(ordered.map(d=>d.abbr));
  marks.interrupt("sort");yAxisG.interrupt("sort");bands.interrupt("sort");
  const duration=reduced.matches?0:750;
@@ -91,7 +91,7 @@ function buildChart(ordered){
    else item.append("circle").attr("cx",6).attr("r",5).attr("fill",d.color);
    item.append("text").attr("x",20).attr("dy",".35em").attr("class","legend-label").text(d.label);
  });
- const guide=g.append("rect").attr("class","guide").attr("x",povertyX-145).attr("width",width-povertyX+145).attr("height",rowHeight).attr("rx",3).style("opacity",0);
+ const guide=g.insert("rect",".y-axis").attr("class","guide").attr("x",-margin.left+8).attr("width",width+margin.left-8).attr("height",rowHeight).attr("rx",3).style("opacity",0);
  const marks=g.append("g").attr("class","rows").selectAll("g.row").data(rows,d=>d.abbr).join("g").attr("class","row").attr("transform",d=>"translate(0,"+y(d.abbr)+")");
  marks.filter(d=>finite(d.poverty)).append("rect").attr("x",povertyX).attr("y",3).attr("width",d=>pov(d.poverty)).attr("height",rowHeight-6).attr("rx",2).attr("fill","var(--povbar)");
  marks.append("text").attr("class","small-label").attr("x",d=>povertyX+pov(d.poverty??0)+4).attr("y",rowHeight/2).attr("dy",".35em").text(d=>fmt(d.poverty));
@@ -106,6 +106,7 @@ function buildChart(ordered){
    // Use the actual animated row position, not its destination.
    const current=d3.select(event.currentTarget.parentNode).attr("transform");
    guide.attr("transform",current).style("opacity",1);
+   yAxisG.selectAll(".tick text").classed("row-hovered",abbr=>abbr===d.abbr);
    tip.selectAll("*").remove();
    tip.append("b").text(d.name);
    for(const [label,value,color] of [["Poverty",pct(d.poverty)+" (rank "+rank.get(d.abbr)+" of "+rows.length+")",null],["Food swamp index",ratio(d.swamp),colors.swamp],["Adults with obesity",pct(d.obesity),colors.obesity],["Counties with complete retailer counts",String(d.coverage),null]]){
@@ -115,12 +116,12 @@ function buildChart(ordered){
    const px=event.clientX??event.currentTarget.getBoundingClientRect().right,py=event.clientY??event.currentTarget.getBoundingClientRect().top;
    tip.style("left",Math.max(8,Math.min(px+16,window.innerWidth-box.width-8))+"px").style("top",Math.max(8,Math.min(py-28,window.innerHeight-box.height-8))+"px");
  }
- function clear(){tip.style("opacity",0);guide.style("opacity",0);}
- marks.append("rect").attr("x",povertyX-145).attr("width",width-povertyX+145).attr("height",rowHeight).attr("fill","transparent").attr("tabindex",0).attr("aria-label",d=>d.name+"; poverty "+pct(d.poverty)+"; food swamp "+ratio(d.swamp)+"; obesity "+pct(d.obesity)).on("pointerenter pointermove focus",hover).on("pointerleave blur",clear);
+ function clear(){tip.style("opacity",0);guide.style("opacity",0);yAxisG.selectAll(".tick text").classed("row-hovered",false);}
+ marks.append("rect").attr("x",-margin.left+8).attr("width",width+margin.left-8).attr("height",rowHeight).attr("fill","transparent").attr("tabindex",0).attr("aria-label",d=>d.name+"; poverty "+pct(d.poverty)+"; food swamp "+ratio(d.swamp)+"; obesity "+pct(d.obesity)).on("pointerenter pointermove focus",hover).on("pointerleave blur",clear);
  $("metric-insecurity").addEventListener("click",clear);
  const [high,,low]=thirds;
  $("swamp-caption").innerHTML=`In the <b>highest-poverty third</b> of states, there are an average of <b>${fmt(d3.mean(high.rows,d=>d.swamp))}</b> fast-food restaurants or convenience stores per grocery store, and <b>${pct(d3.mean(high.rows,d=>d.obesity))}</b> of adults have obesity. In the <b>lowest-poverty third</b>, the corresponding averages are <b>${fmt(d3.mean(low.rows,d=>d.swamp))}</b> outlets per grocery store and <b>${pct(d3.mean(low.rows,d=>d.obesity))}</b> adult obesity.`;
- chart={y,marks,yAxisG,yAxis,bands,guide,tip,height};
+ chart={y,marks,yAxisG,yAxis,bands,clear,height};
 }
 
 // Share the exact chart records with the article so its analysis uses the same data.

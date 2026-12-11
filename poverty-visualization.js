@@ -332,16 +332,24 @@ const tooltip = d3.select('body')
 
 
 // Highlight band for the hovered row. Hidden until the mouse is over the chart.
-// Inserted before the rows so it sits behind the dots.
+// Keep the highlight behind the state names and data marks.
 
-const guide = svg.insert('rect','.rows')
+const guide = svg.insert('rect','.y-axis')
     .attr('class','guide')
-    .attr('x',povertyX-150)
-    .attr('width', width-povertyX + 150)
+    .attr('x', -margin.left + 8)
+    .attr('width', width + margin.left - 8)
     .attr('height',rowHeight)
     .attr('rx',3)
     .style('opacity',0);
 
+
+function clearHover() {
+    tooltip.style('opacity', 0);
+    guide.style('opacity', 0);
+    yAxisG.selectAll('.tick text').classed('row-hovered', false);
+}
+
+document.getElementById('metric-swamp').addEventListener('click', clearHover);
 
 // Poverty rank (1 = highest), fixed regardless of the current sort
 const povertyRank = new Map(states.map((d,i) => [d.abbr, i+1]));
@@ -349,8 +357,8 @@ const fmtPct = v => (v == null ? "no data" : `${v.toFixed(1)}%`);
 
 svg.append('rect')
     .attr('class', 'overlay')
-    .attr('x', povertyX - 150)
-    .attr('width', width - povertyX + 150)
+    .attr('x', -margin.left + 8)
+    .attr('width', width + margin.left - 8)
     .attr('height', height)
     .attr('fill', 'none')
     .attr('pointer-events', 'all')   // an SVG shape with no fill ignores the mouse unless pointer-events is 'all'
@@ -370,6 +378,7 @@ svg.append('rect')
 
         // Move the highlight band onto that row
         guide.attr('y', y(d.abbr));
+        yAxisG.selectAll('.tick text').classed('row-hovered', abbr => abbr === d.abbr);
 
         // Fill the tooltip: state name in bold, then one line per measure
         tooltip.html(
@@ -387,8 +396,7 @@ svg.append('rect')
 
     // mouseout: the mouse left the plot
     .on('mouseout', function () {
-        tooltip.style('opacity', 0);
-        guide.style('opacity', 0);
+        clearHover();
     });
 
 
@@ -406,6 +414,7 @@ const sorts = [
 ];
 
 function sortBy(key) {
+    clearHover();
     const order = states.slice().sort(key === "name"
         ? (a, b) => d3.ascending(a.name, b.name)
         : (a, b) => d3.descending(a[key] ?? -1, b[key] ?? -1));   // missing values go last
