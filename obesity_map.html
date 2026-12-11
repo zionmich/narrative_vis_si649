@@ -1150,7 +1150,7 @@ function renderLegend() {
     .style("background-color", i => colors[i] || null);
   legend.selectAll("span").data(d => [d]).join("span").text(d => d);
   id("map-legend-note").textContent = isGap
-    ? "Darker copper indicates a larger signed income gap. Negative values mean higher obesity prevalence among higher-income adults; positive values mean higher prevalence among lower-income adults."
+    ? "Negative values indicate higher obesity prevalence among higher-income adults, while positive values indicate higher prevalence among lower-income adults."
     : "Fixed obesity prevalence classes across all survey years.";
 }
 
