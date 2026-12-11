@@ -1,5 +1,5 @@
-// Small inline charts and state links for the article page (index.html).
-// Data: the shared BRFSS extract (data/brfss.csv), adult obesity (Q036) by household income.
+// Inline obesity charts and article links.
+// Source: data/brfss.csv (Q036).
 (async function () {
   const LOW = "INCLESS15", HIGH = "INC75PLUS", ALL = "OVERALL";
   const COLOR = { [LOW]: "var(--teal)", [HIGH]: "var(--accent)" };
@@ -21,10 +21,9 @@
   const hideTip = () => tip.style("opacity", 0);
   addEventListener("scroll", hideTip, { passive: true });
 
-  // ---- State links: text in the article selects a state on the map (Figure 1) ----
+  // State links (Figure 1)
   const mapFrame = document.querySelector("#fig-map iframe");
-  // The map page is left unchanged: the article presses the map's own controls inside the
-  // same-origin frame (back to the national view, measure, year, then the state shape).
+  // Use the map's existing controls inside the iframe.
   function showOnMap(code, year, metric) {
     let doc;
     try { doc = mapFrame.contentDocument; } catch (_) { doc = null; }
@@ -34,12 +33,11 @@
       if (metric) doc.querySelector(`#map-mode button[data-metric="${metric}"]`)?.click();
       if (year) [...doc.querySelectorAll("#map-year button")].find(b => b.textContent.trim() === String(year))?.click();
       if (code) {
-        // D3 keeps each state's data on its shape; the map's click handler selects it.
         const shape = [...doc.querySelectorAll("#map-dashboard svg path")].find(el => el.__data__?.code === code);
         shape?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
       }
     }
-    // Scroll to the selected-state panel on narrow screens, otherwise to the top of the map.
+    // Scroll to the selected state on narrow screens.
     let top = mapFrame.getBoundingClientRect().top + scrollY - 80;
     try {
       const target = innerWidth < 900 ? doc.querySelector(".map-detail") : doc.getElementById("map-heading");
@@ -47,13 +45,12 @@
     } catch (_) { /* fall back to the figure top */ }
     scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
-  // ---- Health-behavior scatterplots (Figure 5): choose the behavior from the article ----
-  // Like the map, the chart page is unchanged: the article sets its own menu and fires its change event.
+  // Scatterplot links (Figure 5)
   const scatterFrame = document.querySelector("#fig-scatter iframe");
   function setScatterBehavior(id, tries = 60) {
     let select;
     try { select = scatterFrame.contentDocument.getElementById("sc-behavior"); } catch (_) { return; }
-    // The chart fills its menu after its data loads, so wait for the option to exist.
+    // Wait for the behavior menu to load.
     if (!select || !select.querySelector(`option[value="${id}"]`)) {
       if (tries > 0) setTimeout(() => setScatterBehavior(id, tries - 1), 200);
       return;
@@ -83,7 +80,7 @@
     showOnMap(link.dataset.mapState, link.dataset.mapYear ? +link.dataset.mapYear : undefined, link.dataset.mapMetric);
   });
 
-  // ---- Data ----
+  // Data
   let rows;
   try { rows = await window.loadBRFSS(); }
   catch (error) {
@@ -94,7 +91,7 @@
   const obesity = rows.filter(r => r.measure === "Q036");
   const get = (year, state, group) => obesity.find(r => r.year === year && r.state === state && r.group === group);
 
-  // ---- Chart A: three states, lower vs higher income, 2025, with 95% confidence intervals ----
+  // Three-state income comparison (2025)
   function drawStates() {
     const root = d3.select("#chart-states");
     if (root.empty()) return;
@@ -116,7 +113,6 @@
       const all = get(year, code, ALL), lo = get(year, code, LOW), hi = get(year, code, HIGH);
       const gap = lo.value - hi.value;
       const panel = grid.append("div").attr("class", "ac-panel");
-      // Title: the state name is a link that selects it on the map.
       panel.append("div").attr("class", "ac-head").html(
         `<a href="#fig-map" data-map-state="${code}" data-map-year="${year}">${NAMES[code]}</a>` +
         `<span>All adults ${fmt(all.value)}% · gap <b>${signed(gap)} pp</b></span>`);
@@ -126,7 +122,7 @@
       const inner = { w: panelW - m.left - m.right, h: panelH - m.top - m.bottom };
       const g = svg.append("g").attr("transform", `translate(${m.left},${m.top})`);
       if (narrow) {
-        // Horizontal bars on a phone, so the three panels stack.
+        // Stack horizontal bars on narrow screens.
         const x = d3.scaleLinear([0, 50], [0, inner.w]);
         const y = d3.scaleBand([LOW, HIGH], [0, inner.h]).padding(0.3);
         g.append("g").attr("class", "ac-grid").attr("transform", `translate(0,${inner.h})`)
@@ -134,7 +130,7 @@
         for (const [grp, d] of [[LOW, lo], [HIGH, hi]]) {
           g.append("rect").attr("x", 0).attr("y", y(grp)).attr("height", y.bandwidth()).attr("width", x(d.value)).attr("fill", COLOR[grp]).attr("rx", 2);
           g.append("path").attr("class", "ac-whisker").attr("d", `M${x(d.lo)},${y(grp) + y.bandwidth() / 2}H${x(d.hi)}M${x(d.lo)},${y(grp) + 4}v${y.bandwidth() - 8}M${x(d.hi)},${y(grp) + 4}v${y.bandwidth() - 8}`);
-          // Value label inside the bar end, so it never collides with a long whisker.
+          // Keep labels clear of confidence intervals.
           g.append("text").attr("class", "ac-value ac-inbar").attr("x", 6).attr("y", y(grp) + y.bandwidth() / 2).attr("dy", "0.35em").text(fmt(d.value) + "%");
         }
       } else {
@@ -154,7 +150,7 @@
     }
   }
 
-  // ---- Chart B: national obesity by income, 2011–2025, with the 2021 survey change marked ----
+  // National income trends (2011–2025)
   function drawTrend() {
     const root = d3.select("#chart-trend");
     if (root.empty()) return;
@@ -176,12 +172,12 @@
     svg.append("g").attr("class", "ac-axis").attr("transform", `translate(0,${height - m.bottom})`)
       .call(d3.axisBottom(x).tickValues(narrow ? [2011, 2015, 2020, 2025] : d3.range(2011, 2026, 2)).tickFormat(d3.format("d")).tickSize(0).tickPadding(10));
 
-    // The 2021 break: shade the periods and label the survey change.
+    // Mark the 2021 survey change.
     const breakX = x(2020.5);
     svg.append("line").attr("class", "ac-break").attr("x1", breakX).attr("x2", breakX).attr("y1", m.top - 14).attr("y2", height - m.bottom);
     svg.append("text").attr("class", "ac-note").attr("x", breakX + 6).attr("y", m.top - 18).text(narrow ? "2021: survey change" : "2021: CDC revises income question");
 
-    // Shaded gap between the two lines, drawn separately before and after the break.
+    // Draw the gap separately on either side of the survey change.
     for (const part of [data.filter(d => d.year <= 2020), data.filter(d => d.year >= 2021)]) {
       svg.append("path").attr("class", "ac-gap").attr("d", d3.area().x(d => x(d.year)).y0(d => y(d.hi)).y1(d => y(d.lo))(part));
       for (const grp of ["lo", "hi"]) {
@@ -194,7 +190,7 @@
         .attr("fill", COLOR[grp === "lo" ? LOW : HIGH]);
     }
 
-    // Gap labels at the key years.
+    // Gap labels
     for (const year of [2011, 2020, 2021, 2025]) {
       const d = data.find(r => r.year === year);
       const anchor = year === 2025 ? "end" : year === 2020 ? "end" : "start";
@@ -203,12 +199,12 @@
         .attr("text-anchor", anchor).text(fmt(d.lo - d.hi) + (narrow ? "" : " pp"));
     }
 
-    // Direct labels instead of a legend.
+    // Label line endpoints.
     const last = data[data.length - 1];
     svg.append("text").attr("class", "ac-endlabel").attr("x", x(2025) + 8).attr("y", y(last.lo) - 6).attr("fill", COLOR[LOW]).text(narrow ? "< $15k" : "Under $15,000");
     svg.append("text").attr("class", "ac-endlabel").attr("x", x(2025) + 8).attr("y", y(last.hi) + 14).attr("fill", COLOR[HIGH]).text(narrow ? "$75k+" : "$75,000 or more");
 
-    // Hover: a vertical rule with the year's values.
+    // Hover guide
     const rule = svg.append("line").attr("class", "ac-rule").attr("y1", m.top).attr("y2", height - m.bottom).style("opacity", 0);
     svg.append("rect").attr("x", m.left).attr("y", m.top).attr("width", width - m.left - m.right).attr("height", height - m.top - m.bottom)
       .attr("fill", "transparent")

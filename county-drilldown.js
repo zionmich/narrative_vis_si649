@@ -1,5 +1,4 @@
-/* Linked state income profiles and county drill-down. County measures are
- * geographic estimates; they are never treated as income-stratified prevalence. */
+/* State income profiles and county maps use separate estimates. */
 window.createCountyDrilldown = function({states, rows, getView, selectState, restore, hideTip}) {
   const $ = id => document.getElementById(id);
   const brackets = [
@@ -49,7 +48,7 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
   function updateStateButton(code) {
     $("county-open").textContent = "Explore "+(stateByCode.get(code)?.name||"state")+" counties";
   }
-  // Only the selected state's six income-specific BRFSS estimates are plotted.
+  // Plot the selected state's six income brackets.
   function renderStateProfile(year, code) {
     const svg = d3.select("#state-profile"); svg.selectAll("*").remove();
     const name = stateByCode.get(code)?.name || code;
@@ -72,7 +71,7 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
     svg.selectAll("text.value-label").data(valid).join("text").attr("class","value-label").attr("x",d=>x(d.g)).attr("y",d=>y(d.v)-10).attr("text-anchor","middle").attr("font-size",9).attr("stroke","#fff").attr("stroke-width",3).attr("stroke-linejoin","round").attr("paint-order","stroke").attr("fill","var(--teal)").text(d=>pct(d.v));
     $("profile-readout").textContent=name+" · "+year+" · "+valid.length+" of 6 income groups reporting";
   }
-  // Public endpoints. Timeouts and partial-data handling keep the state view usable.
+  // Fetch boundaries with a timeout.
   async function json(url) {
     const controller = new AbortController(), timer = setTimeout(()=>controller.abort(),18000);
     try { const response = await fetch(url,{signal:controller.signal}); if(!response.ok) throw Error("HTTP "+response.status); return await response.json(); }

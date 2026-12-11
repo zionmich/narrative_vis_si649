@@ -263,7 +263,7 @@ tbody tr.selected > * { background: #e8efe5; }
 <script src="brfss.js"></script>
 <script>(async function () {
 
-// ---------- Data ----------
+// Data
 if (typeof d3 === "undefined") {
   document.getElementById("sc-sub").textContent =
     "D3 could not load. Connect to the internet and rerun the Colab cell, then reopen the HTML.";
@@ -282,7 +282,7 @@ const incomeGroups = DATA.groups.filter((g) => g.key !== "OVERALL");
 const groupsByKey = new Map(DATA.groups.map((g) => [g.key, g]));
 const incomeOrder = new Map(incomeGroups.map((g, i) => [g.key, i]));
 
-// estimates.get("year|place|measure|group") returns { value, lo, hi, n }
+// Estimate lookup: year, place, measure and income group.
 const estimates = new Map();
 for (const {year,state,measure,group,value,lo,hi,n} of csvRows) {
   estimates.set(`${year}|${state}|${measure}|${group}`, { value, lo, hi, n });
@@ -290,7 +290,7 @@ for (const {year,state,measure,group,value,lo,hi,n} of csvRows) {
 const get = (year, place, measure, group) => estimates.get(`${year}|${place}|${measure}|${group}`);
 const ok = (row) => !!row && Number.isFinite(row.value);
 
-// ---------- Formats ----------
+// Formats
 const one = d3.format(".1f");
 const id = (key) => document.getElementById(key);
 const pct = (v) => (Number.isFinite(v) ? one(v) + "%" : "N/A");
@@ -304,7 +304,7 @@ const stateName = (code) => statesByCode.get(code)?.name || code;
 const groupLabel = (key) => groupsByKey.get(key)?.label || key;
 const ordinal = (n) => { const t = n % 100; return n + (t >= 11 && t <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"); };
 
-// ---------- View state ----------
+// View state
 const view = {
   behavior: DATA.defaultBehavior,
   low: incomeGroups[0].key,
@@ -318,8 +318,7 @@ const view = {
 view.year = d3.max(measures.get(view.behavior).years);
 const behaviorLabel = () => measures.get(view.behavior).label;
 
-// ---------- Derived values ----------
-// One state's (or the nation's) six estimates and the two points they make.
+// Derived values
 function point(year, code) {
   const B = view.behavior;
   const d = {
@@ -336,7 +335,7 @@ function point(year, code) {
 }
 const pointsFor = (year) => stateList.map((s) => point(year, s.code));
 
-// Pearson r and least-squares line across the plotted states.
+// Correlation and least-squares fit across states.
 function fit(list, xk, yk) {
   const p = list.filter((d) => d[xk] != null && d[yk] != null);
   if (p.length < 3) return { n: p.length, r: null };
@@ -352,13 +351,13 @@ function strength(r) {
   if (a < 0.1) return "No clear linear relationship";
   return (a < 0.3 ? "Weak " : a < 0.5 ? "Moderate " : "Strong ") + (r > 0 ? "positive" : "negative") + " relationship";
 }
-// Approximate 95% half-width of a difference, treating the two groups as independent samples.
+// Approximate 95% interval for a difference of independent estimates.
 function gapHalfWidth(a, b) {
   const hw = (row) => (Number.isFinite(row?.lo) && Number.isFinite(row?.hi) ? (row.hi - row.lo) / 2 : null);
   const ha = hw(a), hb = hw(b);
   return ha == null || hb == null ? null : Math.sqrt(ha * ha + hb * hb);
 }
-// Axes stay fixed across years for a behavior, so a change of year is easy to compare.
+// Use fixed axis domains across years.
 function domainFor(key, withZero) {
   const values = measures.get(view.behavior).years
     .flatMap((y) => [...pointsFor(y), point(y, NATION)])
@@ -369,7 +368,7 @@ function domainFor(key, withZero) {
   return [lo - pad, hi + pad];
 }
 
-// ---------- Tooltip (same pattern as the map) ----------
+// Tooltip
 function fillTip(tip) {
   id("tip-title").textContent = tip.title;
   const box = id("tip-rows");
@@ -403,7 +402,7 @@ function tipFor(code) {
   };
 }
 
-// ---------- Charts ----------
+// Charts
 const W = 520, H = 430, M = { top: 14, right: 18, bottom: 56, left: 60 };
 const innerW = W - M.left - M.right, innerH = H - M.top - M.bottom;
 const chartMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -439,8 +438,7 @@ function makeChart(svgId, cfg) {
   chart.empty = svg.append("text").attr("class", "empty-note").attr("text-anchor", "middle")
     .attr("x", M.left + innerW / 2).attr("y", M.top + innerH / 2);
 
-  // Hit-test actual rendered circles, using the SVG coordinate system.
-  // A small tolerance makes dots clickable without selecting distant states.
+// Hit-test rendered circles with a small tolerance.
   chart.hit = svg.append("rect").attr("class", "hit-area")
     .attr("x", M.left).attr("y", M.top).attr("width", innerW).attr("height", innerH);
   const nearest = (event) => {
@@ -477,7 +475,7 @@ function renderChart(chart, list, nation, xDomain, yDomain, xTitle, yTitle) {
   const { x, y, xk, yk } = chart;
   x.domain(xDomain).nice();
   y.domain(yDomain).nice();
-  // Interrupt only layout motion; hover and selection never start competing transitions.
+// Interrupt layout transitions only.
   const version = ++chart.motionVersion;
   chart.svg.interrupt("layout").selectAll("*").interrupt("layout");
   const duration = chart.ready && !chartMotion.matches ? chartDuration : 0;
@@ -491,7 +489,7 @@ function renderChart(chart, list, nation, xDomain, yDomain, xTitle, yTitle) {
   chart.xTitle.text(xTitle);
   chart.yTitle.text(yTitle);
 
-  // Zero lines and corner notes only belong on the gap chart.
+// Draw zero lines on the gap chart.
   move(chart.zero.selectAll("line").data(chart.gap ? ["v", "h"] : []).join("line"))
     .attr("x1", (d) => (d === "v" ? x(0) : M.left)).attr("x2", (d) => (d === "v" ? x(0) : W - M.right))
     .attr("y1", (d) => (d === "v" ? M.top : y(0))).attr("y2", (d) => (d === "v" ? H - M.bottom : y(0)));
@@ -502,11 +500,9 @@ function renderChart(chart, list, nation, xDomain, yDomain, xTitle, yTitle) {
   chart.corners.selectAll("text").data(notes).join("text")
     .attr("x", (d) => d.x).attr("y", (d) => d.y).attr("text-anchor", (d) => d.anchor).text((d) => d.text);
 
-  // States with both values get a dot.
   const plotted = list.filter((d) => d[xk] != null && d[yk] != null);
   chart.plotted = plotted;
-  // Keep existing marks keyed by state and animate only their coordinates.
-  // Remove unavailable points immediately so they cannot be selected.
+// Animate keyed points; remove missing estimates immediately.
   const marks = chart.dots.selectAll("circle").data(plotted, d => d.code).join(
     enter => enter.append("circle").attr("class", "dot")
       .attr("cx", d => x(d[xk])).attr("cy", d => y(d[yk])).attr("r", radius),
@@ -516,7 +512,6 @@ function renderChart(chart, list, nation, xDomain, yDomain, xTitle, yTitle) {
   move(marks).attr("cx", d => x(d[xk])).attr("cy", d => y(d[yk]));
   chart.empty.text(plotted.length ? "" : "No states have both estimates for this year");
 
-  // Least-squares line across states.
   const f = fit(list, xk, yk);
   chart.fitInfo = f;
   if (f.r != null) {
@@ -526,7 +521,7 @@ function renderChart(chart, list, nation, xDomain, yDomain, xTitle, yTitle) {
       .attr("x2", x(x1)).attr("y2", y(f.intercept + f.slope * x1));
   } else chart.fitLine.attr("display", "none");
 
-  // National estimate as a reference diamond.
+// National reference point.
   const hasNation = nation[xk] != null && nation[yk] != null;
   chart.nation.attr("display", hasNation ? null : "none");
   chart.nationLabel.attr("display", hasNation ? null : "none");
@@ -541,8 +536,8 @@ function renderChart(chart, list, nation, xDomain, yDomain, xTitle, yTitle) {
     ? `Scatterplot of ${plotted.length} states: gap in ${behaviorLabel().toLowerCase()} against gap in obesity, ${groupLabel(view.low)} minus ${groupLabel(view.high)}, ${view.year}. ${rText(f.r)}. Use Find a state or the table for exact values.`
     : `Scatterplot of ${plotted.length} states: ${behaviorLabel().toLowerCase()} against adult obesity, all adults, ${view.year}. ${rText(f.r)}. Use Find a state or the table for exact values.`);
   chart.ready = true;
-  // Read live circle coordinates on each frame, after D3 updates the marks.
-  // A version guard prevents stale loops after rapid changes.
+// Read current circle positions during transitions.
+// Stop stale animation loops.
   if (t) {
     const follow = () => {
       if (version !== chart.motionVersion) return;
@@ -564,7 +559,6 @@ function renderChart(chart, list, nation, xDomain, yDomain, xTitle, yTitle) {
 
 function radius(d) { return d.code === view.state ? 7 : d.code === view.hover ? 6.5 : 4.8; }
 
-// Position labels from live SVG coordinates, not the destination scales.
 function positionStateLabels(chart) {
   const positions = new Map();
   chart.dots.selectAll("circle").each(function(d) {
@@ -583,7 +577,7 @@ function positionStateLabels(chart) {
   });
 }
 
-// Hover and selection are linked: the same state lights up in both charts.
+// Link state selection across both charts.
 function highlight() {
   for (const chart of charts) {
     const { x, y, xk, yk } = chart;
@@ -616,7 +610,7 @@ function setHover(code, event) {
   if (code && event) showTip(event, tipFor(code)); else hideTip();
 }
 
-// ---------- Text, tiles and tables ----------
+// Summary and tables
 function renderText() {
   const m = measures.get(view.behavior), low = groupLabel(view.low), high = groupLabel(view.high);
   id("sc-sub").textContent = `${m.label} · ${view.year} · ${low} vs. ${high}`;
@@ -692,9 +686,7 @@ function renderDetails(list) {
     th.text(r.measure);
     th.append("span").attr("class", "small").text(r.place);
   });
-  // Rebind every cell to the current row on each render. Existing cells
-  // otherwise retain the row datum from the first render, even when the
-  // parent row has updated after a year, behavior, income or state change.
+// Rebind cells to updated rows on each render.
   tr.selectAll("td").data(r => [
     { estimate: r.all }, { estimate: r.lo }, { estimate: r.hi },
     { gap: r.gap, hw: r.hw }
@@ -756,7 +748,7 @@ function renderTable(list) {
   rows.select("th button").attr("title", "Select state to view details");
 }
 
-// ---------- Controls ----------
+// Controls
 const syncStatsVisibility = () => {
   id("sc-details-table").classList.toggle("show-statistics", id("sc-show-stats").checked);
 };
@@ -774,7 +766,7 @@ options("#sc-state", [["", "Choose a state…"], ...stateList.map((s) => [s.code
 const yearButtons = d3.select("#sc-year").selectAll("button").data(years).join("button")
   .attr("type", "button").text((y) => y).on("click", (event, y) => { view.year = y; render(); });
 
-// The lower bracket must sit below the higher one; options that would break this are disabled.
+// Keep the lower income bracket below the higher bracket.
 function syncIncomeOptions() {
   d3.selectAll("#sc-low option").property("disabled", (d) => incomeOrder.get(d[0]) >= incomeOrder.get(view.high));
   d3.selectAll("#sc-high option").property("disabled", (d) => incomeOrder.get(d[0]) <= incomeOrder.get(view.low));
@@ -812,7 +804,7 @@ function selectState(code) {
   highlight();
 }
 
-// ---------- One render for everything ----------
+// Render
 function render() {
   view.hover = null;
   hideTip();
@@ -835,7 +827,7 @@ function render() {
 window.addEventListener("scroll", hideTip, { passive: true });
 document.addEventListener("keydown", (event) => { if (event.key === "Escape") hideTip(); });
 
-// Open on the latest year, with the state that has the largest obesity gap selected.
+// Initialize with the latest year and largest gap.
 {
   const first = pointsFor(view.year).filter((d) => d.y2 != null).sort((a, b) => d3.descending(a.y2, b.y2))[0];
   view.state = first?.code ?? stateList[0].code;

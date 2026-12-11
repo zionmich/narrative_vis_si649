@@ -25,7 +25,7 @@ async function load(){
  }catch(e){rows=null;$("swamp-status").hidden=false;$("swamp-status").classList.add("error");$("swamp-status").textContent="Local USDA retailer data could not load. Check that the retailer CSV is present. "+e.message;$("swamp-retry").hidden=false;}
  finally{loading=false;}
 }
-// Keep the SVG and keyed rows alive while sorting, as in the original chart.
+// Reuse keyed rows when sorting.
 let chart=null;
 const rowHeight=15;
 const margin={top:70,right:170,bottom:50,left:230};
@@ -57,7 +57,7 @@ function buildChart(ordered){
  const rank=new Map(sortedPoverty.map((d,i)=>[d.abbr,i+1]));
  const byAbbr=new Map(rows.map(d=>[d.abbr,d]));
  const swMax=d3.max(rows,d=>d.swamp)||1,obMax=Math.max(45,d3.max(rows,d=>d.obesity)||0);
- // Separate scales, because ratios and prevalence percentages are not comparable units.
+ // Use separate scales for ratios and percentages.
  const sw=d3.scaleLinear().domain([0,swMax*1.05]).nice().range([0,230]);
  const ob=d3.scaleLinear().domain([0,obMax]).nice().range([270,width]);
  const pov=d3.scaleLinear().domain([0,d3.max(rows,d=>d.poverty)||1]).range([0,povertyWidth]);
@@ -99,11 +99,11 @@ function buildChart(ordered){
    marks.filter(d=>finite(d[s.key])).append("circle").attr("cx",d=>s.scale(d[s.key])).attr("cy",rowHeight/2).attr("r",4.5).attr("fill",colors[s.key]).attr("stroke","var(--surface)").attr("stroke-width",1.5);
    if(s.key==="swamp")marks.filter(d=>!finite(d.swamp)).append("text").attr("class","small-label").attr("x",8).attr("y",rowHeight/2).attr("dy",".35em").text("No data");
  }
- // No connector between the dots: the separate axes use different units.
+ // The separate axes have different units.
  marks.filter(d=>!finite(d.obesity)).append("text").attr("class","small-label").attr("x",width+12).attr("y",rowHeight/2).attr("dy",".35em").text("No 2024 obesity data");
  const tip=d3.select("body").append("div").attr("class","tooltip").style("position","fixed").style("pointer-events","none").style("opacity",0);
  function hover(event,d){
-   // Use the actual animated row position, not its destination.
+   // Read the current row position during a transition.
    const current=d3.select(event.currentTarget.parentNode).attr("transform");
    guide.attr("transform",current).style("opacity",1);
    yAxisG.selectAll(".tick text").classed("row-hovered",abbr=>abbr===d.abbr);
@@ -124,8 +124,8 @@ function buildChart(ordered){
  chart={y,marks,yAxisG,yAxis,bands,clear,height};
 }
 
-// Share the exact chart records with the article so its analysis uses the same data.
+// Send state records to the article.
 function publishRows(){if(rows&&window.parent!==window)window.parent.postMessage({type:"food-swamp-state-rows",rows:rows.map(({abbr,name,poverty,obesity,swamp})=>({abbr,name,poverty,obesity,swamp}))},location.origin);}
 window.addEventListener("message",e=>{if(e.origin===location.origin&&e.source===window.parent&&e.data?.type==="request-food-swamp-state-rows")publishRows();});
-// Preload when embedded so the article can report correlations without requiring a toggle.
+// Load article statistics when embedded.
 if(window.parent!==window)load();

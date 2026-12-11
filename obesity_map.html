@@ -55,7 +55,7 @@ figure {
   margin: 0;
 }
 
-/* Masthead and introduction */
+/* Header */
 .mast {
   display: flex;
   align-items: center;
@@ -143,7 +143,7 @@ h1,
   color: var(--sub);
 }
 
-/* The dashboard card */
+/* Dashboard */
 .plate {
   overflow: hidden;
   background: var(--panel);
@@ -162,7 +162,7 @@ h1,
   margin-top: 3px;
 }
 
-/* Controls: one row above everything they change */
+/* Controls */
 .controls {
   display: flex;
   align-items: flex-end;
@@ -422,7 +422,7 @@ select {
   margin: 16px 0 13px;
 }
 
-/* Meter list: one bar per population, with a tick at the national estimate */
+/* Population meters and national reference ticks */
 .meters {
   display: grid;
   gap: 11px;
@@ -639,7 +639,7 @@ thead th.sorted {
   white-space: nowrap;
 }
 
-/* obesity_map.html?embed shows only the dashboard card, for an iframe inside the article */
+/* Embedded dashboard */
 .embed body {
   background: transparent;
 }
@@ -726,7 +726,7 @@ thead th.sorted {
   .map-detail {
     padding: 16px 14px;
   }
-  /* Abbreviations are too small to read on a phone. The panel and table name the states. */
+/* Hide map abbreviations on small screens. */
   .state-label,
   .state-callouts {
     display: none;
@@ -908,7 +908,7 @@ button.drill-button.secondary { width: auto; margin: 0; background: white; color
 <script src="county-drilldown.js"></script>
 <script>(async function () {
 
-// Presentation metadata and boundaries are embedded; survey estimates come from the shared CSV.
+// Load survey estimates from the shared CSV.
 const survey = JSON.parse(document.getElementById("survey-data").textContent);
 const mapGroups = {OVERALL:"overall", INCLESS15:"lowIncome", INC75PLUS:"highIncome"};
 const allowedPlaces = new Set([...survey.states.map(s => s.code), "US"]);
@@ -922,8 +922,7 @@ const NATION = "US"; // the CDC's separate "National" rows
 const statesByCode = new Map(states.map((state) => [state.code, state]));
 const byFips = new Map(states.map((state) => [String(state.fips).padStart(2, "0"), state.code]));
 const groupsByKey = new Map(groups.map((group) => [group.key, group]));
-// estimates.get(year).get(place).get(metric) returns the original CDC row,
-// including its interval and sample size.
+// Index estimates by year, state and population.
 const estimates = d3.index(
   survey.observations,
   (row) => row.year,
@@ -931,15 +930,15 @@ const estimates = d3.index(
   (row) => row.metric,
 );
 
-// Everything the reader can change lives in this one object.
+// View state
 const view = { year: d3.max(years), metric: groups[0].key, state: null, sortKey: "rank", sortDirection: "asc" };
-// Fixed sequential classes for the signed income gap, from light to dark.
+// Sequential classes for signed income gaps.
 const gapColors = ["#fae9d8", "#eac6a3", "#d79865", "#b86c3b", "#88401e"];
 const gapLabels = ["Below −5 pp", "−5 to below −1 pp", "−1 to +1 pp", "Above +1 to +5 pp", "Above +5 pp"];
 const gapColor = (v) => gapColors[v < -5 ? 0 : v < -1 ? 1 : v <= 1 ? 2 : v <= 5 ? 3 : 4];
 
-// The class breaks and colors come from Python, so the legend matches the analysis.
-// A value equal to a break takes the higher class.
+// Fixed prevalence classes.
+// Break values belong to the higher class.
 const mapColor = d3.scaleThreshold(survey.breaks, survey.colors);
 const classLabels = survey.colors.map((color, i) => {
   if (i === 0) return "<" + survey.breaks[0] + "%";
@@ -968,7 +967,7 @@ const ciText = (row) =>
     ? one(row.lo) + "–" + one(row.hi) + "%"
     : "unavailable";
 const nText = (row) => (Number.isFinite(row?.n) ? d3.format(",d")(row.n) : "unavailable");
-// Subtract, then round to one decimal, the precision of the published estimates.
+// Round gaps to the precision of the source estimates.
 const roundedGap = (a, b) => Math.round((a - b) * 10) / 10;
 
 function optionList(node, pairs) {
@@ -980,8 +979,8 @@ function optionList(node, pairs) {
     .text((d) => d[1]);
 }
 
-// Reporting states for one year and population, from the highest estimate down.
-// Tied states share a rank: 1, 1, 3.
+// Rank reporting states by estimate.
+// Ties share a rank.
 function ranking(year, metric) {
   const list = states
     .map((state) => ({ state, row: metricRow(year, state.code, metric) }))
@@ -1001,7 +1000,7 @@ function ranking(year, metric) {
   return list;
 }
 
-// Income gap for one place: the first GAP_METRICS estimate minus the second.
+// Lower-income prevalence minus higher-income prevalence.
 function incomeGap(year, place) {
   const [first, second] = survey.gap;
   const a = lookup(year, place, first);
@@ -1009,7 +1008,7 @@ function incomeGap(year, place) {
   return hasValue(a) && hasValue(b) ? roundedGap(a.value, b.value) : null;
 }
 
-// Tooltip. Text goes in with textContent, so a name from the CSV can never run as HTML.
+// Build tooltip text without injecting HTML.
 function fillTip(tip) {
   id("tip-title").textContent = tip.title;
   const box = id("tip-rows");
@@ -1018,7 +1017,7 @@ function fillTip(tip) {
     const swatch = document.createElement("i");
     const label = document.createElement("span");
     const value = document.createElement("strong");
-    // Only the population on the map gets a swatch, in the color the state has there.
+// Show a swatch for the active measure.
     if (!row.current) swatch.className = "blank";
     else if (row.color) swatch.style.backgroundColor = row.color;
     else swatch.className = "hatch";
@@ -1050,17 +1049,17 @@ function hideTip() {
 
 
 
-// The atlas is already in Albers USA coordinates, with Alaska and Hawaii inset.
+// Preprojected Albers USA geometry.
 const features = topojson
   .feature(atlas, atlas.objects.states)
   .features.map((f) => ({ ...f, code: byFips.get(String(f.id).padStart(2, "0")) }))
   .filter((f) => f.code);
 const path = d3.geoPath();
 const mapSvg = d3.select("#map-svg");
-// Length of the color fade in milliseconds. Readers who ask for less motion get none.
+// Respect reduced-motion preferences.
 const fadeMs = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 260;
 
-// Hatching for a state with no published estimate.
+// Hatch missing estimates.
 const pattern = mapSvg
   .append("defs")
   .append("pattern")
@@ -1080,7 +1079,7 @@ function mapFill(f) {
   return hasValue(row) ? (view.metric === "gap" ? gapColor(row.value) : mapColor(row.value)) : "url(#missing-state)";
 }
 
-// One path per state, filled for the opening view. renderMap recolors them later.
+// State paths
 const mapMarks = mapSvg
   .append("g")
   .selectAll("path")
@@ -1090,7 +1089,7 @@ const mapMarks = mapSvg
   .attr("data-state", (f) => f.code)
   .attr("d", path)
   .attr("fill", mapFill);
-// A thin coastline keeps the lightest class visible against the page.
+// Outline the coastline.
 mapSvg
   .append("path")
   .attr("class", "nation-outline")
@@ -1098,7 +1097,7 @@ mapSvg
 const hoverOutline = mapSvg.append("path").attr("class", "state-hover");
 const mapOutline = mapSvg.append("path").attr("class", "state-outline");
 
-// Use the right margin for seven small states on this preprojected Albers map.
+// Callouts for small states.
 const calloutY = new Map([
   ["NH", 134], ["MA", 159], ["RI", 184], ["CT", 209],
   ["NJ", 234], ["DE", 259], ["MD", 284],
@@ -1129,7 +1128,7 @@ stateLabels
   .append("tspan")
   .attr("x", 0)
   .text((f) => f.code);
-// "N/A" sits under the abbreviation, or beside it for the stacked labels in the margin.
+// Position missing-value labels.
 const missingLabels = stateLabels
   .append("tspan")
   .attr("class", "missing-label")
@@ -1138,7 +1137,7 @@ const missingLabels = stateLabels
   .attr("text-anchor", (f) => (calloutY.has(f.code) ? "start" : null))
   .text("N/A");
 
-// Rebuild the key when the active map measure changes.
+// Update the legend for the active measure.
 function renderLegend() {
   const isGap = view.metric === "gap";
   const colors = isGap ? gapColors : survey.colors;
@@ -1155,7 +1154,7 @@ function renderLegend() {
     : "Fixed obesity prevalence classes across all survey years.";
 }
 
-// Tooltip content, as the sketch asks: the state's name and its income groups.
+// State tooltip
 function mapTip(f) {
   const rows = groups.map((group) => {
     const row = lookup(view.year, f.code, group.key);
@@ -1178,8 +1177,7 @@ function mapTip(f) {
   };
 }
 
-// Shapes and labels respond alike: tooltip and outline on hover, selection on click.
-// A touch selects the state instead, and the side panel shows the same numbers.
+// State paths and labels share interaction handlers.
 let hovered = null;
 for (const targets of [mapMarks, stateLabels]) {
   targets
@@ -1208,12 +1206,10 @@ function renderMap() {
     "aria-label",
     `Map of ${group} by state in ${view.year}. Use the table for exact values.`,
   );
-  // Fade to the new classes so a change of year is easy to follow.
   mapMarks.transition().duration(fadeMs).attr("fill", mapFill);
   missingLabels.attr("display", (f) => (hasValue(mapEstimate(f)) ? "none" : null));
   const chosen = features.find((f) => f.code === view.state);
   mapOutline.attr("d", chosen ? path(chosen) : null);
-  // Keep an open tooltip in step with the year and population.
   if (hovered && !id("tooltip").hidden) fillTip(mapTip(hovered));
 }
 
@@ -1224,7 +1220,7 @@ function ordinal(n) {
   return n + (tail >= 11 && tail <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 }
 
-// Tiles: the national estimate, the highest and lowest state, and the reporting count.
+// Summary tiles
 function fillLeaders(valueId, buttonsId, entries) {
   id(valueId).textContent = entries.length ? formatMetric(entries[0].row.value) : "N/A";
   d3.select("#" + buttonsId)
@@ -1252,7 +1248,7 @@ function renderTiles(list) {
   id("tile-low-label").textContent = view.metric === "gap" ? "Lowest signed gap" : "Lowest state";
   id("tile-national-note").textContent = note;
 
-  // Every state tied for the maximum, or the minimum, is listed.
+// Include all tied states.
   const top = list.filter((d) => d.row.value === list[0].row.value);
   const bottom = list.filter((d) => d.row.value === list[list.length - 1].row.value);
   fillLeaders("tile-high", "tile-high-states", top);
@@ -1266,7 +1262,7 @@ function renderTiles(list) {
     : "Every state has an estimate";
 }
 
-// Side panel: the selected state's estimate, then one bar per population.
+// Selected-state panel
 function rankText(place, list) {
   const lowest = place.row.value === list[list.length - 1].row.value;
   const position = place.rank === 1 ? "highest" : lowest ? "lowest" : ordinal(place.rank) + " highest";
@@ -1287,7 +1283,7 @@ function renderDetail(list) {
       : "The CDC published no estimate for this state, year and population.";
   id("map-rank").textContent = place ? rankText(place, list) : "";
 
-  // Bars run from 0 to 100% of adults. The tick marks the national estimate.
+// National estimate reference ticks.
   const meterRows = groups.map((group) => ({
     group,
     row: lookup(view.year, view.state, group.key),
@@ -1338,7 +1334,7 @@ function renderDetail(list) {
   id("gap-track").title = "State: " + (gap === null ? "N/A" : signed(gap) + " pp") + " · National: " + (nationalGap === null ? "N/A" : signed(nationalGap) + " pp");
 }
 
-// Table view: every state, in the order of the population on the map.
+// State table
 function renderTable(list) {
   const ranked = new Map(list.map((d) => [d.state.code, d]));
   const columns = [
@@ -1379,7 +1375,7 @@ function renderTable(list) {
     .text(d => d.key === view.sortKey ? (view.sortDirection === "asc" ? "▲" : "▼") : "↕");
 
 
-  // Rows are created once and reordered, so a focused state button keeps its focus.
+// Reorder existing rows to preserve focus.
   const tableRows = d3
     .select("#map-table tbody")
     .selectAll("tr")
@@ -1415,7 +1411,7 @@ function renderTable(list) {
 
 
 
-// One function redraws everything from the current view, so the parts always agree.
+// Render the current view.
 function render() {
   const list = ranking(view.year, view.metric);
   renderMap();
@@ -1424,14 +1420,13 @@ function render() {
   renderTable(list);
   if (drill) drill.updateStateButton(view.state);
 }
-// Clicking a state on the map, a name in a tile or a table row shows that state in the side panel.
+// Update the selected state.
 function selectState(code) {
   if (!statesByCode.has(code)) return;
   view.state = code;
   render();
 }
 
-// Switch map measure without changing selected state or survey year.
 const modeButtons = d3.select("#map-mode").selectAll("button");
 modeButtons.on("click", function() {
   view.metric = this.dataset.metric;
@@ -1440,7 +1435,7 @@ modeButtons.on("click", function() {
   render();
 });
 
-// One button per survey year. Clicking a button shows that year.
+// Year controls
 const yearButtons = d3
   .select("#map-year")
   .selectAll("button")
@@ -1451,12 +1446,10 @@ const yearButtons = d3
   .on("click", (event, year) => setYear(year));
 function setYear(year) {
   view.year = year;
-  // aria-pressed="true" marks the chosen year. The CSS colors that button.
   yearButtons.attr("aria-pressed", (d) => String(d === year));
   render();
 }
 
-// Fill the text that depends on the data. Each line checks that its box still exists.
 document.querySelectorAll(".fill-year-range").forEach((node) => {
   node.textContent = years[0] + "–" + years[years.length - 1];
 });
@@ -1467,16 +1460,16 @@ if (gapRule) {
     " minus the estimate for " + lower(groupLabel(survey.gap[1]));
 }
 
-// Hide the tooltip when the page scrolls or Escape is pressed.
+// Dismiss the tooltip on scroll or Escape.
 window.addEventListener("scroll", hideTip, { passive: true });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") hideTip();
 });
 
 const drill = window.createCountyDrilldown({states, rows:allBRFSS, getView:()=>view, selectState, restore:render, hideTip});
-// Fixed symmetric scale across all states and years for the income-gap meter.
+// Fixed symmetric gap-meter scale.
 const gapExtent = Math.max(5, Math.ceil((d3.max(years.flatMap(y => [...states.map(s => s.code), NATION].map(code => Math.abs(incomeGap(y, code) ?? 0)))) || 0) / 5) * 5);
-// Open on the latest year with its highest state selected.
+// Initialize with the latest year and highest state.
 view.state = ranking(view.year, view.metric)[0]?.state.code ?? states[0].code;
 setYear(view.year);
 
