@@ -1327,7 +1327,6 @@ function renderDetail(list) {
   id("gap-axis-high").textContent = "+" + gapExtent;
   id("gap-fill").style.left = gap === null ? "50%" : Math.min(50, pos(gap)) + "%";
   id("gap-fill").style.width = gap === null ? "0%" : Math.abs(pos(gap) - 50) + "%";
-  id("gap-fill").style.background = gap === null ? "" : gapColor(gap);
   id("gap-tick").style.display = nationalGap === null ? "none" : "";
   id("gap-tick").style.left = nationalGap === null ? "" : pos(nationalGap) + "%";
   id("gap-national-label").textContent = "National: " + (nationalGap === null ? "N/A" : signed(nationalGap) + " pp");
