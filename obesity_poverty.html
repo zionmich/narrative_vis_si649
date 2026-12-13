@@ -1,140 +1,424 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="light">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Poverty, Food Insecurity, Obesity</title>
-  <!-- Serve via HTTP(S), including GitHub Pages. -->
-  <link rel="stylesheet" href="palette.css">
-<style>
-    :root {
-      color-scheme: light;
-      --surface: #fffefa;
-      --band: #f1f0ec;
-      --text-primary: #182f31;
-      --text-secondary: #465b5a;
-      --text-muted: #6f6e69;
-      --grid: #e7e6e2;
-      --axis: #b9b8b2;
-      --obesity: var(--teal);
-      --insecure: var(--accent);
-      --povbar: #c4cec5;       /* neutral poverty bars */
-      --link: #d2d1cb;
-      --stroke: #fcfcfb;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        color-scheme: dark;
-        --surface: #1a1a19; --band: #242423; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #9a9993;
-        --grid: #2e2e2c; --axis: #4a4a47; --obesity: #86c2b2; --insecure: #eaa779; --povbar: #556762; --link: #3d3d3a; --stroke: #1a1a19;
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Poverty, Food Insecurity, Obesity</title>
+    <!-- Serve via HTTP(S), including GitHub Pages. -->
+    <link rel="stylesheet" href="palette.css" />
+    <style>
+      :root {
+        color-scheme: light;
+        --surface: #fffefa;
+        --band: #f1f0ec;
+        --text-primary: #182f31;
+        --text-secondary: #465b5a;
+        --text-muted: #6f6e69;
+        --grid: #e7e6e2;
+        --axis: #b9b8b2;
+        --obesity: var(--teal);
+        --insecure: var(--accent);
+        --povbar: #c4cec5; /* neutral poverty bars */
+        --link: #d2d1cb;
+        --stroke: #fcfcfb;
       }
-    }
-    :root[data-theme="dark"] {
-      color-scheme: dark;
-      --surface: #1a1a19; --band: #242423; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #9a9993;
-      --grid: #2e2e2c; --axis: #4a4a47; --obesity: #86c2b2; --insecure: #eaa779; --povbar: #556762; --link: #3d3d3a; --stroke: #1a1a19;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--surface); color: var(--text-primary);
-      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-    main { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 22px 0 36px; font-family: "DM Sans", Arial, sans-serif; }
-    @media (max-width: 630px) { main { width: calc(100% - 28px); } }
-    h1 { font-size: 26px; line-height: 1.25; margin: 0 0 6px; }
-    .dek { color: var(--text-secondary); margin: 0 0 18px; max-width: 680px; }
-    [hidden] { display: none !important; }
-    .swamp-status { color: var(--text-secondary); font-size: 13px; margin: 8px 0; }
-    .swamp-status.error { color: #a13a23; }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-bottom: 8px; }
-    .lbl { color: var(--text-secondary); font-size: 14px; margin-right: 6px; }
-    .seg { display: inline-flex; flex-wrap: wrap; }
-    .seg button { font: inherit; font-size: 14px; color: var(--text-primary); background: var(--surface);
-      border: 1px solid var(--axis); padding: 3px 10px; cursor: pointer; margin: 0 -1px -1px 0; }
-    .seg button:first-child { border-radius: 6px 0 0 6px; }
-    .seg button:last-child { border-radius: 0 6px 6px 0; }
-    .seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface); border-color: var(--text-primary); }
-    .legend { display: flex; flex-wrap: wrap; gap: 16px; list-style: none; padding: 0; margin: 0; font-size: 14px; color: var(--text-secondary); }
-    .key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
-    .key.bar { border-radius: 2px; width: 14px; height: 8px; vertical-align: 0; }
-    .chart { position: relative; width: 100%; }
-    .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-    .axis text { fill: var(--text-muted); font-size: 11px; }
-    .axis path, .axis line { stroke: var(--axis); }
-    .grid line { stroke: var(--grid); }
-    .grid path { display: none; }
-    .axis-title { fill: var(--text-secondary); font-size: 12px; }
-    .y-axis text { fill: var(--text-primary); font-size: 11.5px; }
-    .y-axis .tick text.row-hovered { font-weight: 700; }
-    .small-label { fill: var(--text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-    .small-label.strong { fill: var(--text-secondary); }
-    .axis-label { fill: var(--text-secondary); font-size: 12px; }
-    .legend-label { fill: var(--text-secondary); font-size: 13px; }
-    .callout { fill: var(--text-secondary); font-size: 11px; font-style: italic;
-      paint-order: stroke; stroke: var(--band); stroke-width: 3px; }
-    .guide { fill: var(--grid); }
-    .band-label { fill: var(--text-secondary); font-size: 12px; font-weight: 600; }
-    .caption { color: var(--text-secondary); font-size: 15px; max-width: 680px; margin-top: 14px; }
-    .note { color: var(--text-muted); font-size: 13px; max-width: 680px; }
-    .tooltip { background: var(--surface); color: var(--text-primary);
-      border: 1px solid var(--axis); border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.45;
-      box-shadow: 0 4px 16px rgba(0,0,0,.14); transition: opacity .1s; white-space: nowrap; z-index: 5; }
-    .tooltip b { display: block; margin-bottom: 2px; }
-    .tooltip .row { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-    footer { margin-top: 28px; font-size: 13px; color: var(--text-muted); max-width: 680px; }
-    footer li { margin-bottom: 4px; }
-    #load-error { display: none; background: var(--band); border-radius: 10px; padding: 12px 16px; }
-    .home-back { display: inline-flex; align-items: center; margin-bottom: 18px; padding: 7px 13px; border: 1px solid var(--teal); border-radius: 4px; color: var(--teal); background: #fffefa; font-size: 13px; font-weight: 650; text-decoration: none; }
-    .home-back:hover { background: #eaf1e9; }
-    .home-back[hidden] { display: none; }
-    .home-back:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-    @media print { .home-back { display: none; } }
-  </style>
-</head>
-<body>
-<main>
-  <a class="home-back" id="home-back" href="index.html" hidden>← Back to home</a>
-  <script>if (window.self === window.top && !new URLSearchParams(location.search).has("embed")) document.getElementById("home-back").hidden = false;</script>
-  <h1>Poverty, food insecurity, and obesity</h1>
-  <p class="dek">States are ranked by poverty by default. Compare household food insecurity or food swamp intensity with adult obesity prevalence.</p>
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --surface: #1a1a19;
+          --band: #242423;
+          --text-primary: #f0efec;
+          --text-secondary: #c3c2b7;
+          --text-muted: #9a9993;
+          --grid: #2e2e2c;
+          --axis: #4a4a47;
+          --obesity: #86c2b2;
+          --insecure: #eaa779;
+          --povbar: #556762;
+          --link: #3d3d3a;
+          --stroke: #1a1a19;
+        }
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --surface: #1a1a19;
+        --band: #242423;
+        --text-primary: #f0efec;
+        --text-secondary: #c3c2b7;
+        --text-muted: #9a9993;
+        --grid: #2e2e2c;
+        --axis: #4a4a47;
+        --obesity: #86c2b2;
+        --insecure: #eaa779;
+        --povbar: #556762;
+        --link: #3d3d3a;
+        --stroke: #1a1a19;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--surface);
+        color: var(--text-primary);
+        font:
+          16px/1.55 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      main {
+        width: min(1120px, calc(100% - 48px));
+        margin: 0 auto;
+        padding: 22px 0 36px;
+        font-family: "DM Sans", Arial, sans-serif;
+      }
+      @media (max-width: 630px) {
+        main {
+          width: calc(100% - 28px);
+        }
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.25;
+        margin: 0 0 6px;
+      }
+      .dek {
+        color: var(--text-secondary);
+        margin: 0 0 18px;
+        max-width: 680px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .swamp-status {
+        color: var(--text-secondary);
+        font-size: 13px;
+        margin: 8px 0;
+      }
+      .swamp-status.error {
+        color: #a13a23;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 22px;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .lbl {
+        color: var(--text-secondary);
+        font-size: 14px;
+        margin-right: 6px;
+      }
+      .seg {
+        display: inline-flex;
+        flex-wrap: wrap;
+      }
+      .seg button {
+        font: inherit;
+        font-size: 14px;
+        color: var(--text-primary);
+        background: var(--surface);
+        border: 1px solid var(--axis);
+        padding: 3px 10px;
+        cursor: pointer;
+        margin: 0 -1px -1px 0;
+      }
+      .seg button:first-child {
+        border-radius: 6px 0 0 6px;
+      }
+      .seg button:last-child {
+        border-radius: 0 6px 6px 0;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--text-primary);
+        color: var(--surface);
+        border-color: var(--text-primary);
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        font-size: 14px;
+        color: var(--text-secondary);
+      }
+      .key {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 6px;
+        vertical-align: -1px;
+      }
+      .key.bar {
+        border-radius: 2px;
+        width: 14px;
+        height: 8px;
+        vertical-align: 0;
+      }
+      .chart {
+        position: relative;
+        width: 100%;
+      }
+      .chart svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+      .axis text {
+        fill: var(--text-muted);
+        font-size: 11px;
+      }
+      .axis path,
+      .axis line {
+        stroke: var(--axis);
+      }
+      .grid line {
+        stroke: var(--grid);
+      }
+      .grid path {
+        display: none;
+      }
+      .axis-title {
+        fill: var(--text-secondary);
+        font-size: 12px;
+      }
+      .y-axis text {
+        fill: var(--text-primary);
+        font-size: 11.5px;
+      }
+      .y-axis .tick text.row-hovered {
+        font-weight: 700;
+      }
+      .small-label {
+        fill: var(--text-muted);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+      }
+      .small-label.strong {
+        fill: var(--text-secondary);
+      }
+      .axis-label {
+        fill: var(--text-secondary);
+        font-size: 12px;
+      }
+      .legend-label {
+        fill: var(--text-secondary);
+        font-size: 13px;
+      }
+      .callout {
+        fill: var(--text-secondary);
+        font-size: 11px;
+        font-style: italic;
+        paint-order: stroke;
+        stroke: var(--band);
+        stroke-width: 3px;
+      }
+      .guide {
+        fill: var(--grid);
+      }
+      .band-label {
+        fill: var(--text-secondary);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .caption {
+        color: var(--text-secondary);
+        font-size: 15px;
+        max-width: 680px;
+        margin-top: 14px;
+      }
+      .note {
+        color: var(--text-muted);
+        font-size: 13px;
+        max-width: 680px;
+      }
+      .tooltip {
+        background: var(--surface);
+        color: var(--text-primary);
+        border: 1px solid var(--axis);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 13px;
+        line-height: 1.45;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+        transition: opacity 0.1s;
+        white-space: nowrap;
+        z-index: 5;
+      }
+      .tooltip b {
+        display: block;
+        margin-bottom: 2px;
+      }
+      .tooltip .row {
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+      footer {
+        margin-top: 28px;
+        font-size: 13px;
+        color: var(--text-muted);
+        max-width: 680px;
+      }
+      footer li {
+        margin-bottom: 4px;
+      }
+      #load-error {
+        display: none;
+        background: var(--band);
+        border-radius: 10px;
+        padding: 12px 16px;
+      }
+      .home-back {
+        display: inline-flex;
+        align-items: center;
+        margin-bottom: 18px;
+        padding: 7px 13px;
+        border: 1px solid var(--teal);
+        border-radius: 4px;
+        color: var(--teal);
+        background: #fffefa;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+      }
+      .home-back:hover {
+        background: #eaf1e9;
+      }
+      .home-back[hidden] {
+        display: none;
+      }
+      .home-back:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      @media print {
+        .home-back {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="home-back" id="home-back" href="index.html" hidden>← Back to home</a>
+      <script>
+        if (window.self === window.top && !new URLSearchParams(location.search).has("embed"))
+          document.getElementById("home-back").hidden = false;
+      </script>
+      <h1>Poverty, food insecurity, and obesity</h1>
+      <p class="dek">
+        States are ranked by poverty by default. Compare household food insecurity or food swamp
+        intensity with adult obesity prevalence.
+      </p>
 
-  <p id="load-error">The data did not load. Refresh this page, or use a local HTTP server rather than opening the HTML file directly.</p>
+      <p id="load-error">
+        The data did not load. Refresh this page, or use a local HTTP server rather than opening the
+        HTML file directly.
+      </p>
 
-  <div class="controls"><span><span class="lbl">Compare obesity with</span><span class="seg" role="group" aria-label="Food environment metric"><button type="button" id="metric-insecurity" aria-pressed="true">Food insecurity</button><button type="button" id="metric-swamp" aria-pressed="false">Food swamp index</button></span></span></div>
-  <section id="insecurity-view">
-  <div class="controls">
-    <span><span class="lbl">Sort states by</span><span class="seg" id="sort" role="group" aria-label="Sort states by"></span></span>
-  </div>
+      <div class="controls">
+        <span
+          ><span class="lbl">Compare obesity with</span
+          ><span class="seg" role="group" aria-label="Food environment metric"
+            ><button type="button" id="metric-insecurity" aria-pressed="true">
+              Food insecurity</button
+            ><button type="button" id="metric-swamp" aria-pressed="false">
+              Food swamp index
+            </button></span
+          ></span
+        >
+      </div>
+      <section id="insecurity-view">
+        <div class="controls">
+          <span
+            ><span class="lbl">Sort states by</span
+            ><span class="seg" id="sort" role="group" aria-label="Sort states by"></span
+          ></span>
+        </div>
 
-  <div id="chart" class="chart"></div>
+        <div id="chart" class="chart"></div>
 
-  <p class="caption" id="caption"></p>
-  <p class="note">Hover a row for exact values. Shaded bands split the states into thirds by poverty (17 states each); the short vertical marks show each third's average. Bands appear only when sorted by poverty.</p>
+        <p class="caption" id="caption"></p>
+        <p class="note">
+          Hover a row for exact values. Shaded bands split the states into thirds by poverty (17
+          states each); the short vertical marks show each third's average. Bands appear only when
+          sorted by poverty.
+        </p>
+      </section>
+      <section id="swamp-view" hidden>
+        <div class="controls">
+          <span
+            ><span class="lbl">Sort states by</span
+            ><span class="seg" id="swamp-sort" role="group" aria-label="Sort states by"></span
+          ></span>
+        </div>
+        <p id="swamp-status" class="swamp-status" role="status" aria-live="polite" hidden></p>
+        <div id="swamp-chart" class="chart"></div>
+        <p id="swamp-caption" class="caption"></p>
+        <p class="note">
+          Hover a row for exact values. Shaded bands and dashed averages appear when sorted by
+          poverty.
+        </p>
+        <p class="note">
+          Food swamp index = (fast-food restaurants + convenience stores) ÷ grocery stores. Ratios
+          aggregate counts from counties with complete retailer data; coverage varies by state.
+          Higher ratios mean more fast-food and convenience outlets per grocery store. Poverty-third
+          averages weight each available state equally.
+        </p>
 
-  </section>
-  <section id="swamp-view" hidden>
-    <div class="controls"><span><span class="lbl">Sort states by</span><span class="seg" id="swamp-sort" role="group" aria-label="Sort states by"></span></span></div>
-    <p id="swamp-status" class="swamp-status" role="status" aria-live="polite" hidden></p>
-    <div id="swamp-chart" class="chart"></div>
-    <p id="swamp-caption" class="caption"></p>
-    <p class="note">Hover a row for exact values. Shaded bands and dashed averages appear when sorted by poverty.</p>
-    <p class="note">Food swamp index = (fast-food restaurants + convenience stores) ÷ grocery stores. Ratios aggregate counts from counties with complete retailer data; coverage varies by state. Higher ratios mean more fast-food and convenience outlets per grocery store. Poverty-third averages weight each available state equally.</p>
+        <button type="button" id="swamp-retry" hidden>Retry loading food swamp data</button>
+      </section>
+      <footer>
+        <b>Sources</b>
+        <ul>
+          <li>
+            Poverty: U.S. Census Bureau, Small Area Income and Poverty Estimates (SAIPE), 2023, as
+            published in a USDA Economic Research Service poverty report. Percent of people of all
+            ages in poverty.
+          </li>
+          <li>
+            Food insecurity:
+            <a
+              href="https://www.ers.usda.gov/data-products/food-environment-atlas"
+              target="_blank"
+              rel="noopener noreferrer"
+              >USDA Food Environment Atlas</a
+            >. Percentage of households experiencing food insecurity, 2021–2023 average.
+          </li>
+          <li>
+            Food swamp index: 2020 fast-food, convenience store, and grocery store counts from the
+            same USDA Food Environment Atlas (2025 edition). See
+            <a href="FOOD-SWAMP-DATA.md" target="_blank" rel="noopener noreferrer">data notes</a>.
+          </li>
+          <li>
+            Obesity: CDC Behavioral Risk Factor Surveillance System, 2024, via the Nutrition,
+            Physical Activity, and Obesity data portal. Tennessee has no 2024 estimate.
+          </li>
+        </ul>
+        Food insecurity measures limited or uncertain household access to adequate food due to
+        insufficient resources (<a
+          href="https://www.ers.usda.gov/topics/food-nutrition-assistance/food-security-in-the-us/definitions-of-food-security"
+          target="_blank"
+          rel="noopener noreferrer"
+          >USDA definition</a
+        >). Food swamps describe a relative abundance of outlets commonly selling less nutritious
+        foods (<a
+          href="https://doi.org/10.3390/ijerph14111366"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Cooksey-Stowers et al., 2017</a
+        >). These comparisons reflect differences between states rather than individual experiences.
+      </footer>
+    </main>
 
-    <button type="button" id="swamp-retry" hidden>Retry loading food swamp data</button>
-  </section>
-  <footer>
-    <b>Sources</b>
-    <ul>
-      <li>Poverty: U.S. Census Bureau, Small Area Income and Poverty Estimates (SAIPE), 2023, as published in a USDA Economic Research Service poverty report. Percent of people of all ages in poverty.</li>
-      <li>Food insecurity: <a href="https://www.ers.usda.gov/data-products/food-environment-atlas" target="_blank" rel="noopener noreferrer">USDA Food Environment Atlas</a>. Percentage of households experiencing food insecurity, 2021–2023 average.</li>
-      <li>Food swamp index: 2020 fast-food, convenience store, and grocery store counts from the same USDA Food Environment Atlas (2025 edition). See <a href="FOOD-SWAMP-DATA.md" target="_blank" rel="noopener noreferrer">data notes</a>.</li>
-      <li>Obesity: CDC Behavioral Risk Factor Surveillance System, 2024, via the Nutrition, Physical Activity, and Obesity data portal. Tennessee has no 2024 estimate.</li>
-    </ul>
-    Food insecurity measures limited or uncertain household access to adequate food due to insufficient resources (<a href="https://www.ers.usda.gov/topics/food-nutrition-assistance/food-security-in-the-us/definitions-of-food-security" target="_blank" rel="noopener noreferrer">USDA definition</a>). Food swamps describe a relative abundance of outlets commonly selling less nutritious foods (<a href="https://doi.org/10.3390/ijerph14111366" target="_blank" rel="noopener noreferrer">Cooksey-Stowers et al., 2017</a>). These comparisons reflect differences between states rather than individual experiences.
-
-  </footer>
-</main>
-
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script type="module" src="poverty-visualization.js"></script>
-<script type="module" src="poverty-food-swamp.js"></script>
-</body>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script type="module" src="poverty-visualization.js"></script>
+    <script type="module" src="poverty-food-swamp.js"></script>
+  </body>
 </html>
