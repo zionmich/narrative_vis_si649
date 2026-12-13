@@ -1,325 +1,1382 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Obesity and income | SI 649</title>
-<meta name="description" content="Where U.S. adult obesity is highest, how it differs by household income, and how poverty, food insecurity and everyday health behaviors fit into the picture.">
-<link rel="stylesheet" href="palette.css">
-<style>
-:root{color-scheme:light;--low:var(--teal);--high:var(--accent);--ink:#182f31;--line:#cdd6cd;--muted:#465b5a;--soft:#eaf1e9;--paper:#fffefa}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 "DM Sans",Arial,sans-serif}
-a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
-a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-
-/* Masthead */
-header{border-bottom:1px solid var(--line)}
-.hero{max-width:760px;margin:auto;padding:52px 24px 36px}
-.eyebrow{font-size:12px;font-weight:700;letter-spacing:.13em;color:var(--teal);text-transform:uppercase;margin:0 0 12px}
-h1{font:normal clamp(34px,5.4vw,56px)/1.1 Georgia,serif;margin:0 0 16px}
-.dek{font:20px/1.5 Georgia,serif;color:var(--muted);margin:0 0 18px}
-.byline{font-size:16px;font-weight:700;color:var(--ink);margin:0 0 4px}
-.meta{font-size:14px;color:var(--muted);margin:0}
-
-/* Section navigation */
-nav{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);background:#fff}
-nav>div{max-width:1120px;margin:auto;padding:8px 24px;display:flex;gap:6px;flex-wrap:wrap}
-nav a{font-weight:600;font-size:15px;text-decoration:none;padding:7px 11px;border-radius:6px}
-nav a:hover,nav a:focus-visible{background:var(--soft)}
-
-/* Article and figure layout */
-main{padding:8px 0 24px}
-.prose{max-width:680px;margin:0 auto;padding:0 24px;font:19px/1.65 Georgia,serif}
-.prose p{margin:0 0 1.1em}
-.prose h2{font:700 30px/1.2 Georgia,serif;margin:56px 0 16px}
-.prose h3{font:700 15px/1.3 "DM Sans",Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:32px 0 10px}
-.prose strong{font-weight:700}
-.prose ul{padding-left:1.2em;margin:0 0 1.1em}
-.prose li{margin-bottom:.45em}
-.num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.try{font:16px/1.55 "DM Sans",Arial,sans-serif;background:var(--soft);border-left:4px solid var(--teal);border-radius:0 8px 8px 0;padding:14px 18px;margin:0 0 1.4em}
-.try b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:4px}
-.try ul{margin:0;padding-left:1.1em}
-.formula{font:600 16px/1.5 "DM Sans",Arial,sans-serif;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;text-align:center}
-.claim{font:italic 22px/1.5 Georgia,serif;color:var(--ink);border-left:4px solid var(--teal);background:var(--soft);padding:16px 20px;border-radius:0 8px 8px 0;margin:0 0 1.1em}
-.caveat{font:15px/1.55 "DM Sans",Arial,sans-serif;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
-sup a{text-decoration:none;font:600 12px "DM Sans",Arial,sans-serif;padding:0 1px}
-
-figure{max-width:1180px;margin:28px auto 36px;padding:0 24px}
-figure iframe{display:block;width:100%;border:1px solid var(--line);border-radius:8px;background:white}
-figcaption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:8px}
-figcaption b{color:var(--ink)}
-
-.takeaways{list-style:none;padding:0!important}
-.takeaways li{border-left:3px solid var(--teal);padding:2px 0 2px 16px;margin-bottom:16px!important}
-
-/* References */
-.refs{font:15px/1.55 "DM Sans",Arial,sans-serif;color:var(--muted);padding-left:1.4em!important}
-.refs li{margin-bottom:8px}
-footer{max-width:680px;margin:40px auto 0;padding:18px 24px 32px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
-
-@media(max-width:600px){
-  .hero{padding:32px 16px 26px}.dek{font-size:18px}
-  nav>div{padding:6px 12px}nav a{font-size:14px;padding:6px 8px}
-  html{scroll-padding-top:110px}
-  .prose{padding:0 16px;font-size:18px}.prose h2{font-size:25px;margin-top:44px}
-  figure{padding:0 8px}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-/* Summary statistics */
-.stats{max-width:900px;margin:8px auto 30px;padding:0 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.stat{border-top:3px solid var(--ink);padding-top:10px}
-.stat-num{display:block;font:700 clamp(36px,5vw,52px)/1 Georgia,serif;color:var(--ink);margin-bottom:6px;font-variant-numeric:tabular-nums}
-.stat-num small{font-size:.42em;font-weight:400;color:var(--muted)}
-.stat-text{display:block;font-size:15px;line-height:1.45;color:var(--muted)}
-.stat-text b{color:var(--ink)}
-
-/* Links in the text that select a state on the map */
-.state-link{color:var(--ink);text-decoration:none;border-bottom:2px solid #9cc5bb;background:linear-gradient(transparent 62%,#e1eee9 62%);cursor:pointer}
-.state-link:hover,.state-link:focus-visible{background:#d2e6df;border-bottom-color:var(--teal)}
-.state-link::after{content:"\2009\2197";font-size:.75em;color:var(--teal)}
-
-/* Small inline charts (article-charts.js) */
-.inline-figure{max-width:900px}
-.inline-chart{min-height:200px;font-family:"DM Sans",Arial,sans-serif}
-.inline-chart svg{display:block;width:100%;height:auto;overflow:visible}
-.ac-legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted);margin-bottom:12px}
-.ac-legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-.ac-legend .ac-ci b{font-weight:400;color:var(--ink);margin-right:4px}
-.ac-panels{display:grid;gap:20px}
-.ac-panel{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 12px 4px}
-.ac-head{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
-.ac-head a{font:700 20px/1.2 Georgia,serif;color:var(--ink);text-decoration:none;border-bottom:2px solid #9cc5bb;align-self:flex-start}
-.ac-head a::after{content:"\2009\2197";font-size:.7em;color:var(--teal)}
-.ac-head a:hover,.ac-head a:focus-visible{border-bottom-color:var(--teal)}
-.ac-head span{font-size:14px;color:var(--muted)}
-.ac-grid line{stroke:#e4e9e3}.ac-grid path{display:none}.ac-grid text,.ac-axis text{fill:#6b7b79;font-size:12px}.ac-axis path{stroke:#b8c4bb}
-.ac-whisker{stroke:var(--ink);stroke-width:1.5;fill:none}
-.ac-value{font-size:13px;font-weight:700;fill:var(--ink);font-variant-numeric:tabular-nums}
-.ac-inbar{fill:#fff}
-.ac-tick{font-size:12px;fill:var(--muted)}
-.ac-gap{fill:#f1e1d3;opacity:.75}
-.ac-break{stroke:var(--ink);stroke-dasharray:4 4;stroke-width:1}
-.ac-note{font-size:12px;fill:var(--ink);font-weight:600}
-.ac-gaplabel{font-size:12px;font-weight:700;fill:#88401e;paint-order:stroke;stroke:#fff;stroke-width:3px}
-.ac-endlabel{font-size:13px;font-weight:700}
-.ac-rule{stroke:var(--ink);stroke-width:1;opacity:.5}
-.ac-tip{position:fixed;pointer-events:none;z-index:20;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:13px/1.45 "DM Sans",Arial,sans-serif;color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.12);transition:opacity .1s}
-.ac-tip b{display:block}
-@media(max-width:600px){.stats{grid-template-columns:1fr;gap:12px;padding:0 16px}.stat{display:block}.stat-num{font-size:34px}}
-</style>
-</head>
-<body>
-<header>
-  <div class="hero">
-    <p class="eyebrow">SI 649 · Narrative visualization</p>
-    <h1>Where poverty runs high, so does obesity</h1>
-    <p class="dek">In 2025, approximately one-third of U.S. adults were estimated to have obesity in the Behavioral Risk Factor Surveillance System (BRFSS). We explore how obesity varies with income and poverty, and whether food insecurity, local food environments, and dietary behaviors may help explain these differences in obesity prevalence.</p>
-    <p class="byline">By Zion Muhammud, Jason Jeong and Yaritza Ramirez</p>
-    <p class="meta">Data from the CDC, U.S. Census Bureau and USDA, 2011–2025 · About a 10-minute read, with five charts</p>
-  </div>
-</header>
-
-<nav aria-label="Article sections"><div>
-  <a href="#where">The map</a>
-  <a href="#poverty">Poverty &amp; food</a>
-  <a href="#income">Test 1: Income</a>
-  <a href="#produce">Test 2: Health behaviors</a>
-  <a href="#verdict">Verdict</a>
-  <a href="#sources">Sources</a>
-</div></nav>
-
-<main>
-<article>
-<div class="prose">
-  <p>In the BRFSS estimates used in this article, adult obesity prevalence increased from <span class="num">27.4%</span> in 2011 to <span class="num">33.5%</span> in 2025. BRFSS is an annual telephone survey of adults aged 18 and older that uses self-reported height and weight to estimate obesity prevalence.<sup><a href="#ref-brfss">1</a></sup> Obesity is associated with an increased risk of heart disease, stroke, type 2 diabetes, and certain cancers. The CDC estimates annual obesity-related medical expenditures at nearly $173 billion in 2019 dollars.<sup><a href="#ref-cdc-facts">2</a></sup></p>
-  <p>Limited household resources and local food environments may constrain food choices. Even when nutritious foods are affordable, differences in their availability, accessibility, and convenience may make maintaining a healthy diet more difficult for lower-income households.<sup><a href="#ref-swamps">8</a></sup> This motivates our central hypothesis:</p>
-  <p class="claim">Higher poverty and lower household income are associated with greater obesity prevalence, because lower-income households face greater barriers to accessing affordable, nutritious foods.</p>
-  <p>If our hypothesis holds, we would expect to see two patterns in the data. <strong>First,</strong> adults in households earning under $15,000 should generally have higher obesity rates than those earning $75,000 or more within the same state. <strong>Second,</strong> states with less frequent fruit and vegetable consumption should tend to have higher poverty and obesity rates, and income gaps in consumption should align with income gaps in obesity. We examine both patterns throughout the article.</p>
-  <p>We begin by examining how obesity prevalence varies geographically across the United States. We then explore its relationship with poverty, food insecurity, and local food environments before comparing obesity prevalence across household income groups. Finally, we investigate whether differences in fruit and vegetable consumption are associated with obesity prevalence and income-related obesity disparities.</p>
-  <p>Imagine you work at a local health department planning nutrition outreach. If obesity prevalence is similar across income groups, you might invite residents from different income groups to the same listening session. If one group has a noticeably higher rate, you might focus your initial outreach on that group to better understand whether the cost, availability, or accessibility of nutritious food influences their choices.</p>
-  <p class="caveat">The charts compare aggregate estimates for states, counties, or income groups rather than tracking individuals. They reveal associations, not causal effects.</p>
-
-  <h2 id="where">Where obesity is highest</h2>
-  <p>Start with the map. In 2025, adult obesity ranged from <span class="num">25.7%</span> in <a href="#fig-map" class="state-link" data-map-state="CO" data-map-year="2025">Colorado</a> to <span class="num">39.7%</span> in <a href="#fig-map" class="state-link" data-map-state="AL" data-map-year="2025">Alabama</a>, and 21 of the 47 reporting states were at 35% or higher. California, Mississippi and Nevada have no published 2025 estimate, so they are hatched rather than pale, to avoid mistaking missing data for a low rate.</p>
-  <p>The geographic pattern is consistent with our hypothesis. Four of the five states with the highest estimated obesity prevalence in 2025 (<a href="#fig-map" class="state-link" data-map-state="AL" data-map-year="2025">Alabama</a>, <a href="#fig-map" class="state-link" data-map-state="KY" data-map-year="2025">Kentucky</a>, <a href="#fig-map" class="state-link" data-map-state="OK" data-map-year="2025">Oklahoma</a>, and <a href="#fig-map" class="state-link" data-map-state="TN" data-map-year="2025">Tennessee</a>) were in the highest-poverty third in 2023. The four states with the lowest prevalence (Colorado, Hawaii, Massachusetts, and New Jersey) were in the lowest-poverty third. <a href="#fig-map" class="state-link" data-map-state="ND" data-map-year="2025">North Dakota</a> is an exception: it had relatively low poverty but the second-highest obesity estimate.</p>
-  <div class="try"><b>Try it</b><ul>
-    <li>Click any state, or any <a href="#fig-map" class="state-link" data-map-state="NJ" data-map-year="2025">highlighted state name</a> in this article, to see its rates for all adults and for the lowest- and highest-income groups. Dark ticks mark the national rate for each group.</li>
-    <li>Switch the map to <a href="#fig-map" class="state-link" data-map-metric="gap" data-map-year="2025">Income obesity gap</a>, or step through the years since 2011 to explore changes in prevalence over time.</li>
-  </ul></div>
-</div>
-
-<figure id="fig-map">
-  <iframe src="obesity_map.html?embed" title="Interactive map of adult obesity by state, with an income-gap view and county drill-down" height="1250"></iframe>
-  <figcaption><span><b>Figure 1.</b> Adult obesity by state and household income, CDC BRFSS 2011–2025. Hatched states have no published estimate for the selected year. County view: 2023 adult obesity estimates (CDC PLACES, 2025 release) and median household income (ACS 2019–2023 five-year estimates).</span><a href="obesity_map.html" target="_blank" rel="noopener noreferrer">Open full screen</a></figcaption>
-</figure>
-
-<div class="prose">
-  <h2 id="poverty">Poverty, food insecurity, and food environments</h2>
-  <p>The next chart ranks states by the percentage of residents living below the poverty threshold (Census SAIPE, 2023).<sup><a href="#ref-saipe">5</a></sup> It compares obesity prevalence with two distinct aspects of food access.</p>
-  <p><strong>Food insecurity</strong> describes households whose access to sufficient food is limited or uncertain because of inadequate money or other resources. It is a household-level measure, not a measure of nearby grocery stores or individual hunger. We use the percentage of households experiencing food insecurity, averaged over 2021–2023.<sup><a href="#ref-fea">6</a>,<a href="#ref-security">7</a></sup></p>
-  <p><strong>Food swamps</strong> are places where outlets commonly selling less nutritious foods are abundant relative to outlets offering nutritious alternatives. Following Cooksey-Stowers, Schwartz, and Brownell (2017), we approximate this using the traditional Retail Food Environment Index (RFEI).<sup><a href="#ref-swamps">8</a></sup></p>
-  <p class="formula">Food swamp index = (fast-food restaurants + convenience stores) ÷ grocery stores</p>
-  <p>A ratio of 4 indicates four fast-food restaurants or convenience stores for every grocery store. State-level ratios are calculated by aggregating county-level retailer counts from the USDA Food Environment Atlas. Higher ratios indicate a greater relative concentration of outlets commonly selling less nutritious foods.<sup><a href="#ref-fea">6</a></sup></p>
-  <div class="try"><b>Try it</b><ul>
-    <li>Hover a row for exact values. The shaded bands split states into thirds by poverty, and the short vertical marks show each third's average.</li>
-    <li>Switch between food insecurity and food swamp index, then re-sort by the selected measure or obesity. The food swamp view uses separate axes because the index is a ratio, not a percentage.</li>
-  </ul></div>
-</div>
-
-<figure id="fig-poverty">
-  <iframe src="obesity_poverty.html?embed" data-hide="h1, .dek" title="States ranked by poverty, comparing food insecurity or food swamp index with adult obesity" height="1450"></iframe>
-  <figcaption><span><b>Figure 2.</b> Poverty (2023), household food insecurity (2021–2023), food swamp index (2020 retailer counts), and adult obesity (2024) for 50 states and D.C.</span><a href="obesity_poverty.html" target="_blank" rel="noopener noreferrer">Open full screen</a></figcaption>
-</figure>
-
-<div class="stats" role="group" aria-label="Highest- versus lowest-poverty third of states">
-  <div class="stat"><span class="stat-num">36.0%<small> vs 31.3%</small></span><span class="stat-text">average adult obesity in the highest- vs lowest-poverty third of states</span></div>
-  <div class="stat"><span class="stat-num">13.7%<small> vs 10.2%</small></span><span class="stat-text">average household food insecurity in the highest- vs lowest-poverty third of states</span></div>
-  <div class="stat"><span class="stat-num">0.56</span><span class="stat-text">Pearson correlation between food insecurity and obesity</span></div>
-</div>
-
-<div class="prose">
-  <p>In the food insecurity view, the highest-poverty third averaged <span class="num">15.1%</span> poverty, <span class="num">13.7%</span> household food insecurity, and <span class="num">36.0%</span> adult obesity. The middle third averaged 11.6%, 11.2%, and 34.3%, respectively. The lowest-poverty third averaged 9.8%, 10.2%, and 31.3%. The obesity averages differ by approximately 4.7 percentage points between the highest- and lowest-poverty thirds.</p>
-  <p>Looking more closely at these relationships, we find that states with higher poverty rates tend to have higher food insecurity (<span class="num">r = 0.72</span>). Moreover, obesity is slightly more closely related to food insecurity (<span class="num">r = 0.56</span>) than to poverty (<span class="num">r = 0.50</span>). However, some places break this pattern. For example, D.C. has a poverty rate of 15.2%, yet its food insecurity rate (8.8%) and obesity rate (25.5%) are among the lowest. Utah, on the other hand, has a low poverty rate (9.0%) but a food insecurity rate (11.8%) close to the average.</p>
-  <p id="food-swamp-analysis">Switching to the food swamp index reveals a similar pattern. The highest-poverty third of states averaged 8.0 fast-food restaurants or convenience stores per grocery store, compared with 6.7 in the middle third and 6.2 in the lowest-poverty third. Across states, the food swamp index is positively correlated with poverty (r = 0.45) and obesity (r = 0.44). Mississippi had the highest food swamp index and the second-highest obesity rate (40.4%) in 2024. New Jersey had the second-lowest food swamp index and one of the lowest obesity rates (27.7%). However, the pattern is not universal: Nevada had a relatively high food swamp index but an obesity rate of 34.2%, while West Virginia had the highest obesity rate (41.4%) despite a food swamp index below Mississippi's.</p>
-  <p>Together, these findings suggest that food insecurity and food swamps may help explain some of the differences in obesity rates, although exceptions to these patterns suggest that other factors also play a role.</p>
-
-  <h2 id="income">Test 1: The lowest vs the highest incomes</h2>
-  <p>If the hypothesized income disparity is present, adults in the lowest-income households should generally have higher estimated obesity prevalence than adults in the highest-income households. <a href="#fig-map" class="state-link" data-map-metric="gap" data-map-year="2025">The map</a> measures the difference between these two groups:</p>
-  <p class="formula">Income gap (percentage points) = obesity prevalence under $15,000 − obesity prevalence at $75,000 or more</p>
-  <p>A positive gap means obesity is more common in the lowest-income group, as our claim predicts. A negative gap means the reverse.</p>
-</div>
-
-<div class="stats" role="group" aria-label="Income gaps, 2025">
-  <div class="stat"><span class="stat-num">34<small> of 47</small></span><span class="stat-text">states where adults in households earning <b>under $15,000</b> had a higher obesity rate than those earning <b>$75,000 or more</b> (72%)</span></div>
-  <div class="stat"><span class="stat-num" style="color:var(--low)">16</span><span class="stat-text">states where obesity prevalence reached 40% or more among adults in households earning <b>under $15,000</b></span></div>
-  <div class="stat"><span class="stat-num" style="color:var(--high)">3</span><span class="stat-text">states where obesity prevalence reached 40% or more among adults in households earning <b>$75,000 or more</b></span></div>
-</div>
-
-<div class="prose">
-  <p>Although most states follow the expected pattern, statewide obesity rates can conceal substantial differences between income groups. In fact, no reporting state had an overall obesity rate of 40% or higher, even though that threshold was reached by the lowest-income group in 16 states. The relationship also varies geographically, with higher estimated obesity rates among the highest-income group in 13 states. The following three states illustrate these differences.</p>
-</div>
-
-<figure class="inline-figure" id="fig-states">
-  <div id="chart-states" class="inline-chart" aria-live="polite"></div>
-  <figcaption><span><b>Figure 3.</b> Adult obesity by household income in three states, 2025. Whiskers show 95% confidence intervals. Click a state name to see it on the map. Source: BRFSS.</span></figcaption>
-</figure>
-
-<div class="prose">
-  <p><strong>New Jersey: a large income disparity.</strong> <a href="#fig-map" class="state-link" data-map-state="NJ" data-map-year="2025">New Jersey</a> had one of the lowest overall estimates, but obesity prevalence was estimated at 36.8% in its lowest-income group and 23.2% in its highest-income group. The difference of <span class="num">13.6</span> percentage points was the largest positive income gap among reporting states.</p>
-  <p><strong>Alabama: high prevalence in both income groups.</strong> <a href="#fig-map" class="state-link" data-map-state="AL" data-map-year="2025">Alabama</a> had the highest overall estimate, yet its lowest- and highest-income groups had similar estimated prevalence (40.3% and 40.0%). A 0.3-percentage-point gap illustrates that a high statewide rate does not necessarily imply a large income disparity.</p>
-  <p><strong>North Dakota: a reversed income gap.</strong> In <a href="#fig-map" class="state-link" data-map-state="ND" data-map-year="2025">North Dakota</a>, the highest-income group had higher estimated prevalence, yielding a gap of <span class="num">−7.0</span> percentage points. The lowest-income estimate was based on just 147 respondents and had a wide 95% confidence interval (23.1%–42.4%). While this introduces uncertainty, North Dakota illustrates that higher obesity rates are not exclusive to lower-income groups.</p>
-
-  <h3 id="trend">The national income gap over time</h3>
-  <p>In the national BRFSS series, the lowest-income group had higher estimated obesity prevalence every year from 2011 through 2025. The gap narrowed, although the largest annual change coincided with a revision to the income question.</p>
-</div>
-
-<figure class="inline-figure" id="fig-trend">
-  <div id="chart-trend" class="inline-chart" aria-live="polite"></div>
-  <figcaption><span><b>Figure 4.</b> U.S. adult obesity by household income, 2011–2025. The shaded band is the income gap. Hover for each year's values. Source: BRFSS.</span></figcaption>
-</figure>
-
-<div class="prose">
-  <p>From 2011 to 2020, the gap ranged from 7.8 to 10.2 percentage points before falling from 8.9 to 5.0 in 2021. That year, BRFSS split its previously open-ended $75,000-or-more income category into several narrower brackets, extending up to $200,000 or more.<sup><a href="#ref-income-method">10</a></sup> The sample size for the group labeled $75,000 or more in our dataset fell from 111,806 to 44,695, while its obesity estimate rose 4.7 percentage points. The change in income categories raises questions about whether the estimates are directly comparable, so we examine the two periods separately. From 2021 to 2025, the gap narrowed to 2.8 percentage points as obesity decreased from 38.7% to 37.4% in the lowest-income group and increased from 33.7% to 34.6% in the higher-income group. The narrowing gap therefore reflects changes in both groups, rather than improvements across both.</p>
-  <p><strong>Down to the county.</strong> Select <strong>Explore counties</strong> in <a href="#fig-map" class="state-link" data-map-year="2025">Figure 1</a> to compare county-level obesity prevalence and median household income. Across 2,954 counties with both estimates, higher median household income was associated with lower obesity prevalence (<span class="num">r = −0.60</span>). Counties with median household incomes below $60,000 averaged 39.9% adult obesity, compared with 31.3% among counties at $90,000 or more. These averages give equal weight to each county, regardless of its population size. The obesity figures are 2023 model-based CDC PLACES estimates, paired with ACS 2019–2023 median household income.<sup><a href="#ref-places">3</a>,<a href="#ref-acs">4</a></sup></p>
-  <p><strong>Test 1 verdict:</strong> The findings generally support our hypothesis. Most reporting states show higher obesity prevalence in the lowest-income group, and counties with lower median household incomes tend to have higher obesity rates. However, the size and direction of the income gap vary across states, suggesting that income alone does not account for these differences.</p>
-
-  <h2 id="produce">Test 2: Fruit and vegetables</h2>
-  <p>If less frequent fruit and vegetable consumption is associated with higher obesity rates, and differences in consumption between income groups align with differences in obesity prevalence, this would suggest that dietary behaviors may help explain income-related obesity disparities. BRFSS measures the percentage of adults reporting fruit or vegetable consumption less than once daily; it does not measure total servings or overall diet quality. The first scatterplot compares overall state estimates of obesity and fruit and vegetable consumption, with options to explore other health behaviors. The second compares the lower-income minus higher-income gap in the selected behavior with the corresponding obesity gap. Both charts calculate Pearson correlations using states with complete estimates for the selected year and groups.</p>
-  <div class="try"><b>Try it</b><ul>
-    <li>The chart opens on fruit. Switch to <a href="#fig-scatter" class="state-link" data-scatter-behavior="Q019">vegetables less than once a day</a>, <a href="#fig-scatter" class="state-link" data-scatter-behavior="Q043">meets aerobic activity guideline</a>, or back to <a href="#fig-scatter" class="state-link" data-scatter-behavior="Q018">fruit</a>.</li>
-    <li>Click a state in either chart or use the state menu under Explore a state to highlight it in both charts. The available fruit and vegetable estimates in our extract are from 2017, 2019, 2021, and 2025.</li>
-  </ul></div>
-</div>
-
-<figure id="fig-scatter">
-  <iframe src="obesity_scatter.html?embed" data-behavior="Q018" title="Linked scatterplots of dietary behaviors, physical activity, and adult obesity by state and by income gap" height="1600"></iframe>
-  <figcaption><span><b>Figure 5.</b> Dietary behaviors, physical activity, and adult obesity by state and income gap, BRFSS.</span><a href="obesity_scatter.html" target="_blank" rel="noopener noreferrer">Open full screen</a></figcaption>
-</figure>
-
-<div class="stats" role="group" aria-label="Health behavior correlations, 2025 diet and 2023 aerobic activity">
-  <div class="stat"><span class="stat-num">0.67<small> vs −0.05</small></span><span class="stat-text">fruit–obesity correlation for overall state rates vs income gaps, respectively (47 states, 2025)</span></div>
-  <div class="stat"><span class="stat-num">0.28<small> vs 0.34</small></span><span class="stat-text">vegetable–obesity correlation for overall state rates vs income gaps, respectively (47 states, 2025)</span></div>
-  <div class="stat"><span class="stat-num">−0.63<small> vs −0.36</small></span><span class="stat-text">meeting the aerobic activity guideline–obesity correlation for overall state rates vs income gaps, respectively (48 states, 2023)</span></div>
-</div>
-
-<div class="prose">
-  <p><strong>Fruit: a strong relationship across states.</strong> In 2025, states where more adults ate fruit less than once daily tended to have higher obesity rates (<span class="num">r = 0.67</span>). However, when comparing income gaps, the relationship with obesity nearly disappears (r = −0.05). Although infrequent fruit consumption was more common among the lowest-income adults in 38 of 47 states, states with larger differences in fruit consumption did not consistently have larger differences in obesity.</p>
-  <p><strong>Vegetables: a clearer relationship between income gaps.</strong> Unlike fruit, infrequent vegetable consumption had a weak overall association with obesity (<span class="num">r = 0.28</span>), but the relationship between the two income gaps was somewhat stronger (<span class="num">r = 0.34</span>). In 46 of 47 states, infrequent vegetable consumption was more common among adults in the lowest-income group. In 33 of those states, the lowest-income group also had a higher obesity rate than the highest-income group. This suggests that differences in vegetable consumption may be more relevant to income-related obesity disparities than differences in fruit consumption.</p>
-  <p><strong>Physical activity: a consistent income disparity.</strong> Switching the visualization to <a href="#fig-scatter" class="state-link" data-scatter-behavior="Q043">meets aerobic activity guideline</a> reveals a strong negative relationship with overall obesity rates in 2023, the latest available year for this measure (<span class="num">r = −0.63</span>). In all 48 reporting states, adults in households earning $75,000 or more were more likely to meet the guideline than adults in households earning under $15,000. Nationally, 66.2% of adults in the highest-income group met the aerobic activity guideline, compared with 42.8% in the lowest-income group. The income-gap correlation was also moderately negative (r = −0.36), indicating that states with larger shortfalls in aerobic activity among lower-income adults tended to have larger obesity disparities.</p>
-  <p><strong>Test 2 verdict:</strong> Fruit consumption shows a strong association with obesity across states, but differences in fruit consumption between income groups do not track differences in obesity. Vegetable consumption shows a weaker overall association but a clearer, moderate relationship between income gaps. Beyond diet, meeting the aerobic activity guideline is strongly associated with lower overall obesity rates, and differences in aerobic activity between income groups are moderately associated with differences in obesity prevalence. Together, these findings suggest that examining both dietary and physical activity habits may provide a more complete understanding of income-related obesity disparities.</p>
-
-  <h2 id="verdict">Does the evidence support our claim?</h2>
-  <ul class="takeaways">
-    <li><strong>Higher poverty is associated with higher obesity prevalence.</strong> The highest-poverty third averaged 36.0% adult obesity, compared with 31.3% in the lowest-poverty third.</li>
-    <li><strong>Food insecurity and food swamps are associated with higher obesity prevalence.</strong> Both have moderate positive correlations with obesity (r = 0.56 and 0.44, respectively) and are more common in states with higher poverty rates (r = 0.72 and 0.45, respectively).</li>
-    <li><strong>Income disparities are common but vary by state.</strong> The lowest-income group had higher estimated prevalence in 34 of 47 reporting states. Gaps ranged from −7.0 percentage points in North Dakota to +13.6 in New Jersey.</li>
-    <li><strong>Diet and physical activity may help explain income-related obesity disparities.</strong> Infrequent fruit consumption and meeting the aerobic activity guideline have strong overall associations with obesity (r = 0.67 and −0.63, respectively). Vegetable consumption and aerobic activity show moderate income-gap associations (r = 0.34 and −0.36, respectively). Differences in produce consumption offer a partial explanation, while considering a broader range of health behaviors may provide a more complete picture of income-related obesity disparities.</li>
-    <li><strong>Other possible pathways remain untested.</strong> Additional demographic characteristics collected by BRFSS, such as age, sex, race and ethnicity, and educational attainment, may help explain the observed differences but were not examined in our analysis. Our findings demonstrate correlations, not causation.</li>
-  </ul>
-  <p>For a health department deciding where to focus its efforts, these findings point to communities where high poverty, food insecurity, and obesity overlap. Listening to lower-income residents in these communities could help identify barriers to accessing nutritious foods and engaging in physical activity, informing efforts to make healthy behaviors more accessible.</p>
-
-  <h3>Limits of these data</h3>
-  <p><strong>Data coverage and reliability.</strong> California, Mississippi, and Nevada are missing from our 2025 BRFSS data. Smaller income-group samples also introduce greater uncertainty, as reflected in wider confidence intervals.</p>
-  <p><strong>Income comparisons.</strong> Our analysis primarily focuses on the lowest and highest household-income brackets, leaving middle-income groups less explored. Changes to the BRFSS income question in 2021 also complicate comparisons over time.</p>
-  <p><strong>Health and dietary measures.</strong> BRFSS relies on self-reported height, weight, and health behaviors. Fruit and vegetable consumption frequency does not capture portion sizes or overall diet quality.</p>
-  <p><strong>Food affordability and accessibility.</strong> Food insecurity is an indirect measure of food access. None of our data directly measure food prices or how far residents live from a grocery store. Food swamp ratios also group fast-food restaurants and convenience stores together without accounting for differences in the nutritional quality of the foods they offer.</p>
-  <p><strong>Interpretation of results.</strong> Our data sources do not all cover the same years, meaning some sections provide more recent insights than others. Additionally, our correlations reflect aggregate patterns without controlling for other contributing factors or establishing causation.</p>
-  <p><strong>Next steps.</strong> Future work could examine local food prices to better understand how the affordability of nutritious foods contributes to income-related obesity disparities. This analysis could also extend to other aspects of the local environment, such as how far residents live from recreational facilities and how much it costs to use them. Examining how frequently individuals consult healthcare professionals could provide further insight into the role of access to preventive health measures and guidance.</p>
-
-  <h2 id="sources">Sources and methods</h2>
-  <ol class="refs">
-    <li id="ref-brfss">Centers for Disease Control and Prevention. <a href="https://catalog.data.gov/dataset/nutrition-physical-activity-and-obesity-behavioral-risk-factor-surveillance-system">Nutrition, Physical Activity, and Obesity: Behavioral Risk Factor Surveillance System</a> [Data set]. Data.gov, retrieved November 11, 2026. State and national estimates by household income for obesity, fruit and vegetable consumption, and physical activity, 2011–2025. Used in Figures 1, 3, 4 and 5, and for the 2024 obesity values in Figure 2.</li>
-    <li id="ref-cdc-facts">Centers for Disease Control and Prevention. <a href="https://www.cdc.gov/obesity/adult-obesity-facts/index.html">Adult Obesity Facts</a>. Health consequences and estimated medical costs of obesity.</li>
-    <li id="ref-places">Centers for Disease Control and Prevention. <a href="https://www.cdc.gov/places/index.html">PLACES: Local Data for Better Health</a>, 2025 release (2023 county estimates), field <code>OBESITY_CrudePrev</code>. Used in the county view of Figure 1.</li>
-    <li id="ref-acs">U.S. Census Bureau. <a href="https://www.census.gov/programs-surveys/acs">American Community Survey</a> 2019–2023 five-year estimates, county median household income, via the <a href="https://github.com/openintrostat/openintro/blob/main/data-raw/county_2023/county_2023.csv">OpenIntro county_2023 extract</a>. County boundaries: <a href="https://tigerweb.geo.census.gov/">Census TIGERweb</a>.</li>
-    <li id="ref-saipe">U.S. Census Bureau. <a href="https://www.census.gov/programs-surveys/saipe.html">Small Area Income and Poverty Estimates (SAIPE)</a>, 2023. Percent of people of all ages in poverty, as published by the USDA Economic Research Service.</li>
-    <li id="ref-fea">USDA Economic Research Service. <a href="https://www.ers.usda.gov/data-products/food-environment-atlas/">Food Environment Atlas</a>, 2025 release. Percent of households food insecure, 2021–2023 average; grocery, convenience, and fast-food retailer counts, 2020. <a href="https://www.ers.usda.gov/data-products/food-environment-atlas/documentation">Indicator documentation</a>.</li>
-    <li id="ref-security">USDA Economic Research Service. <a href="https://www.ers.usda.gov/topics/food-nutrition-assistance/food-security-in-the-us/definitions-of-food-security">Definitions of Food Security</a>. Household food insecurity definition.</li>
-    <li id="ref-swamps">Cooksey-Stowers, K., Schwartz, M. B., &amp; Brownell, K. D. (2017). <a href="https://doi.org/10.3390/ijerph14111366">Food swamps predict obesity rates better than food deserts in the United States</a>. <em>International Journal of Environmental Research and Public Health, 14</em>(11), 1366. Traditional RFEI definition.</li>
-    <li id="ref-prices">Carlson, A., &amp; Frazão, E. (2012). <a href="https://ers.usda.gov/publications/44679">Are Healthy Foods Really More Expensive? It Depends on How You Measure the Price</a>. USDA Economic Research Service, EIB-96.</li>
-    <li id="ref-income-method">CDC. <a href="https://www.cdc.gov/brfss/annual_data/annual_2021.html">2021 BRFSS Survey Data and Documentation</a>; <a href="https://www.cdc.gov/brfss/annual_data/2020/Summary_Matrix_20.html">2020</a> and <a href="https://www.cdc.gov/brfss/annual_data/2021/summary_matrix_21.html">2021 calculated-variable matrices</a>. Income-question and coding changes; see also the <a href="https://www.cdc.gov/brfss/annual_data/2021/pdf/2021-calculated-variables-version4-508.pdf" target="_blank" rel="noopener noreferrer">2021 calculated-variable documentation</a>.</li>
-  </ol>
-  <p class="caveat"><strong>Methods:</strong> The obesity income gap is calculated as the lower-income obesity rate minus the higher-income obesity rate, in percentage points. Gaps in other health behaviors are calculated in the same way. Correlations are Pearson coefficients, and geographic averages give equal weight to each state or county with available data. Missing values are excluded. State food swamp ratios are calculated using summed retailer counts from counties with complete data.</p>
-</div>
-</article>
-</main>
-
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script src="brfss.js"></script>
-<script src="article-charts.js"></script>
-<script type="module" src="article-food-swamp.js"></script>
-
-<footer>Built with D3.js for SI 649 / EECS 548, Fall 2026.</footer>
-
-<script>
-// Resize embedded charts to fit their content.
-for (const frame of document.querySelectorAll('iframe')) {
-  let observer;
-  frame.addEventListener('load', () => {
-    observer?.disconnect();
-    try {
-      const doc = frame.contentDocument;
-      if (!doc?.body) return;
-      // Hide repeated chart headings when embedded.
-      if (frame.dataset.hide && !doc.getElementById('article-hide')) {
-        const style = doc.createElement('style');
-        style.id = 'article-hide';
-        style.textContent = frame.dataset.hide + '{display:none!important}';
-        doc.head.append(style);
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Obesity and income | SI 649</title>
+    <meta
+      name="description"
+      content="Where U.S. adult obesity is highest, how it differs by household income, and how poverty, food insecurity and everyday health behaviors fit into the picture."
+    />
+    <link rel="stylesheet" href="palette.css" />
+    <style>
+      :root {
+        color-scheme: light;
+        --low: var(--teal);
+        --high: var(--accent);
+        --ink: #182f31;
+        --line: #cdd6cd;
+        --muted: #465b5a;
+        --soft: #eaf1e9;
+        --paper: #fffefa;
       }
-      const resize = () => {
-        const height = Math.ceil(Math.max(doc.body.scrollHeight, doc.body.getBoundingClientRect().height)) + 8;
-        if (height > 100 && Math.abs(frame.offsetHeight - height) > 2) frame.style.height = height + 'px';
-      };
-      observer = new ResizeObserver(resize);
-      observer.observe(doc.body);
-      resize();
-    } catch (_) { /* Use fixed heights when frame access is unavailable. */ }
-  });
-}
-</script>
-</body>
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 70px;
+      }
+      body {
+        margin: 0;
+        background: #fff;
+        color: var(--ink);
+        font:
+          16px/1.55 "DM Sans",
+          Arial,
+          sans-serif;
+      }
+      a {
+        color: var(--teal);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      a:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* Masthead */
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      .hero {
+        max-width: 760px;
+        margin: auto;
+        padding: 52px 24px 36px;
+      }
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.13em;
+        color: var(--teal);
+        text-transform: uppercase;
+        margin: 0 0 12px;
+      }
+      h1 {
+        font:
+          normal clamp(34px, 5.4vw, 56px)/1.1 Georgia,
+          serif;
+        margin: 0 0 16px;
+      }
+      .dek {
+        font:
+          20px/1.5 Georgia,
+          serif;
+        color: var(--muted);
+        margin: 0 0 18px;
+      }
+      .byline {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ink);
+        margin: 0 0 4px;
+      }
+      .meta {
+        font-size: 14px;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      /* Section navigation */
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        border-bottom: 1px solid var(--line);
+        background: #fff;
+      }
+      nav > div {
+        max-width: 1120px;
+        margin: auto;
+        padding: 8px 24px;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      nav a {
+        font-weight: 600;
+        font-size: 15px;
+        text-decoration: none;
+        padding: 7px 11px;
+        border-radius: 6px;
+      }
+      nav a:hover,
+      nav a:focus-visible {
+        background: var(--soft);
+      }
+
+      /* Article and figure layout */
+      main {
+        padding: 8px 0 24px;
+      }
+      .prose {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 0 24px;
+        font:
+          19px/1.65 Georgia,
+          serif;
+      }
+      .prose p {
+        margin: 0 0 1.1em;
+      }
+      .prose h2 {
+        font:
+          700 30px/1.2 Georgia,
+          serif;
+        margin: 56px 0 16px;
+      }
+      .prose h3 {
+        font:
+          700 15px/1.3 "DM Sans",
+          Arial,
+          sans-serif;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 32px 0 10px;
+      }
+      .prose strong {
+        font-weight: 700;
+      }
+      .prose ul {
+        padding-left: 1.2em;
+        margin: 0 0 1.1em;
+      }
+      .prose li {
+        margin-bottom: 0.45em;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .try {
+        font:
+          16px/1.55 "DM Sans",
+          Arial,
+          sans-serif;
+        background: var(--soft);
+        border-left: 4px solid var(--teal);
+        border-radius: 0 8px 8px 0;
+        padding: 14px 18px;
+        margin: 0 0 1.4em;
+      }
+      .try b {
+        display: block;
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--teal);
+        margin-bottom: 4px;
+      }
+      .try ul {
+        margin: 0;
+        padding-left: 1.1em;
+      }
+      .formula {
+        font:
+          600 16px/1.5 "DM Sans",
+          Arial,
+          sans-serif;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px 16px;
+        text-align: center;
+      }
+      .claim {
+        font:
+          italic 22px/1.5 Georgia,
+          serif;
+        color: var(--ink);
+        border-left: 4px solid var(--teal);
+        background: var(--soft);
+        padding: 16px 20px;
+        border-radius: 0 8px 8px 0;
+        margin: 0 0 1.1em;
+      }
+      .caveat {
+        font:
+          15px/1.55 "DM Sans",
+          Arial,
+          sans-serif;
+        color: var(--muted);
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+      }
+      sup a {
+        text-decoration: none;
+        font:
+          600 12px "DM Sans",
+          Arial,
+          sans-serif;
+        padding: 0 1px;
+      }
+
+      figure {
+        max-width: 1180px;
+        margin: 28px auto 36px;
+        padding: 0 24px;
+      }
+      figure iframe {
+        display: block;
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: white;
+      }
+      figcaption {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      figcaption b {
+        color: var(--ink);
+      }
+
+      .takeaways {
+        list-style: none;
+        padding: 0 !important;
+      }
+      .takeaways li {
+        border-left: 3px solid var(--teal);
+        padding: 2px 0 2px 16px;
+        margin-bottom: 16px !important;
+      }
+
+      /* References */
+      .refs {
+        font:
+          15px/1.55 "DM Sans",
+          Arial,
+          sans-serif;
+        color: var(--muted);
+        padding-left: 1.4em !important;
+      }
+      .refs li {
+        margin-bottom: 8px;
+      }
+      footer {
+        max-width: 680px;
+        margin: 40px auto 0;
+        padding: 18px 24px 32px;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      @media (max-width: 600px) {
+        .hero {
+          padding: 32px 16px 26px;
+        }
+        .dek {
+          font-size: 18px;
+        }
+        nav > div {
+          padding: 6px 12px;
+        }
+        nav a {
+          font-size: 14px;
+          padding: 6px 8px;
+        }
+        html {
+          scroll-padding-top: 110px;
+        }
+        .prose {
+          padding: 0 16px;
+          font-size: 18px;
+        }
+        .prose h2 {
+          font-size: 25px;
+          margin-top: 44px;
+        }
+        figure {
+          padding: 0 8px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      /* Summary statistics */
+      .stats {
+        max-width: 900px;
+        margin: 8px auto 30px;
+        padding: 0 24px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .stat {
+        border-top: 3px solid var(--ink);
+        padding-top: 10px;
+      }
+      .stat-num {
+        display: block;
+        font:
+          700 clamp(36px, 5vw, 52px)/1 Georgia,
+          serif;
+        color: var(--ink);
+        margin-bottom: 6px;
+        font-variant-numeric: tabular-nums;
+      }
+      .stat-num small {
+        font-size: 0.42em;
+        font-weight: 400;
+        color: var(--muted);
+      }
+      .stat-text {
+        display: block;
+        font-size: 15px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+      .stat-text b {
+        color: var(--ink);
+      }
+
+      /* Links in the text that select a state on the map */
+      .state-link {
+        color: var(--ink);
+        text-decoration: none;
+        border-bottom: 2px solid #9cc5bb;
+        background: linear-gradient(transparent 62%, #e1eee9 62%);
+        cursor: pointer;
+      }
+      .state-link:hover,
+      .state-link:focus-visible {
+        background: #d2e6df;
+        border-bottom-color: var(--teal);
+      }
+      .state-link::after {
+        content: "\2009\2197";
+        font-size: 0.75em;
+        color: var(--teal);
+      }
+
+      /* Small inline charts (article-charts.js) */
+      .inline-figure {
+        max-width: 900px;
+      }
+      .inline-chart {
+        min-height: 200px;
+        font-family: "DM Sans", Arial, sans-serif;
+      }
+      .inline-chart svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+      .ac-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        font-size: 14px;
+        color: var(--muted);
+        margin-bottom: 12px;
+      }
+      .ac-legend i {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
+        margin-right: 6px;
+        vertical-align: -1px;
+      }
+      .ac-legend .ac-ci b {
+        font-weight: 400;
+        color: var(--ink);
+        margin-right: 4px;
+      }
+      .ac-panels {
+        display: grid;
+        gap: 20px;
+      }
+      .ac-panel {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px 12px 4px;
+      }
+      .ac-head {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin-bottom: 6px;
+      }
+      .ac-head a {
+        font:
+          700 20px/1.2 Georgia,
+          serif;
+        color: var(--ink);
+        text-decoration: none;
+        border-bottom: 2px solid #9cc5bb;
+        align-self: flex-start;
+      }
+      .ac-head a::after {
+        content: "\2009\2197";
+        font-size: 0.7em;
+        color: var(--teal);
+      }
+      .ac-head a:hover,
+      .ac-head a:focus-visible {
+        border-bottom-color: var(--teal);
+      }
+      .ac-head span {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .ac-grid line {
+        stroke: #e4e9e3;
+      }
+      .ac-grid path {
+        display: none;
+      }
+      .ac-grid text,
+      .ac-axis text {
+        fill: #6b7b79;
+        font-size: 12px;
+      }
+      .ac-axis path {
+        stroke: #b8c4bb;
+      }
+      .ac-whisker {
+        stroke: var(--ink);
+        stroke-width: 1.5;
+        fill: none;
+      }
+      .ac-value {
+        font-size: 13px;
+        font-weight: 700;
+        fill: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .ac-inbar {
+        fill: #fff;
+      }
+      .ac-tick {
+        font-size: 12px;
+        fill: var(--muted);
+      }
+      .ac-gap {
+        fill: #f1e1d3;
+        opacity: 0.75;
+      }
+      .ac-break {
+        stroke: var(--ink);
+        stroke-dasharray: 4 4;
+        stroke-width: 1;
+      }
+      .ac-note {
+        font-size: 12px;
+        fill: var(--ink);
+        font-weight: 600;
+      }
+      .ac-gaplabel {
+        font-size: 12px;
+        font-weight: 700;
+        fill: #88401e;
+        paint-order: stroke;
+        stroke: #fff;
+        stroke-width: 3px;
+      }
+      .ac-endlabel {
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .ac-rule {
+        stroke: var(--ink);
+        stroke-width: 1;
+        opacity: 0.5;
+      }
+      .ac-tip {
+        position: fixed;
+        pointer-events: none;
+        z-index: 20;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font:
+          13px/1.45 "DM Sans",
+          Arial,
+          sans-serif;
+        color: var(--ink);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        transition: opacity 0.1s;
+      }
+      .ac-tip b {
+        display: block;
+      }
+      @media (max-width: 600px) {
+        .stats {
+          grid-template-columns: 1fr;
+          gap: 12px;
+          padding: 0 16px;
+        }
+        .stat {
+          display: block;
+        }
+        .stat-num {
+          font-size: 34px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="hero">
+        <p class="eyebrow">SI 649 · Narrative visualization</p>
+        <h1>Where poverty runs high, so does obesity</h1>
+        <p class="dek">
+          In 2025, approximately one-third of U.S. adults were estimated to have obesity in the
+          Behavioral Risk Factor Surveillance System (BRFSS). We explore how obesity varies with
+          income and poverty, and whether food insecurity, local food environments, and dietary
+          behaviors may help explain these differences in obesity prevalence.
+        </p>
+        <p class="byline">By Zion Muhammud, Jason Jeong and Yaritza Ramirez</p>
+        <p class="meta">
+          Data from the CDC, U.S. Census Bureau and USDA, 2011–2025 · About a 10-minute read, with
+          five charts
+        </p>
+      </div>
+    </header>
+
+    <nav aria-label="Article sections">
+      <div>
+        <a href="#where">The map</a>
+        <a href="#poverty">Poverty &amp; food</a>
+        <a href="#income">Test 1: Income</a>
+        <a href="#produce">Test 2: Health behaviors</a>
+        <a href="#verdict">Verdict</a>
+        <a href="#sources">Sources</a>
+      </div>
+    </nav>
+
+    <main>
+      <article>
+        <div class="prose">
+          <p>
+            In the BRFSS estimates used in this article, adult obesity prevalence increased from
+            <span class="num">27.4%</span> in 2011 to <span class="num">33.5%</span> in 2025. BRFSS
+            is an annual telephone survey of adults aged 18 and older that uses self-reported height
+            and weight to estimate obesity prevalence.<sup><a href="#ref-brfss">1</a></sup> Obesity
+            is associated with an increased risk of heart disease, stroke, type 2 diabetes, and
+            certain cancers. The CDC estimates annual obesity-related medical expenditures at nearly
+            $173 billion in 2019 dollars.<sup><a href="#ref-cdc-facts">2</a></sup>
+          </p>
+          <p>
+            Limited household resources and local food environments may constrain food choices. Even
+            when nutritious foods are affordable, differences in their availability, accessibility,
+            and convenience may make maintaining a healthy diet more difficult for lower-income
+            households.<sup><a href="#ref-swamps">8</a></sup> This motivates our central hypothesis:
+          </p>
+          <p class="claim">
+            Higher poverty and lower household income are associated with greater obesity
+            prevalence, because lower-income households face greater barriers to accessing
+            affordable, nutritious foods.
+          </p>
+          <p>
+            If our hypothesis holds, we would expect to see two patterns in the data.
+            <strong>First,</strong> adults in households earning under $15,000 should generally have
+            higher obesity rates than those earning $75,000 or more within the same state.
+            <strong>Second,</strong> states with less frequent fruit and vegetable consumption
+            should tend to have higher poverty and obesity rates, and income gaps in consumption
+            should align with income gaps in obesity. We examine both patterns throughout the
+            article.
+          </p>
+          <p>
+            We begin by examining how obesity prevalence varies geographically across the United
+            States. We then explore its relationship with poverty, food insecurity, and local food
+            environments before comparing obesity prevalence across household income groups.
+            Finally, we investigate whether differences in fruit and vegetable consumption are
+            associated with obesity prevalence and income-related obesity disparities.
+          </p>
+          <p>
+            Imagine you work at a local health department planning nutrition outreach. If obesity
+            prevalence is similar across income groups, you might invite residents from different
+            income groups to the same listening session. If one group has a noticeably higher rate,
+            you might focus your initial outreach on that group to better understand whether the
+            cost, availability, or accessibility of nutritious food influences their choices.
+          </p>
+          <p class="caveat">
+            The charts compare aggregate estimates for states, counties, or income groups rather
+            than tracking individuals. They reveal associations, not causal effects.
+          </p>
+
+          <h2 id="where">Where obesity is highest</h2>
+          <p>
+            Start with the map. In 2025, adult obesity ranged from <span class="num">25.7%</span> in
+            <a href="#fig-map" class="state-link" data-map-state="CO" data-map-year="2025"
+              >Colorado</a
+            >
+            to <span class="num">39.7%</span> in
+            <a href="#fig-map" class="state-link" data-map-state="AL" data-map-year="2025"
+              >Alabama</a
+            >, and 21 of the 47 reporting states were at 35% or higher. California, Mississippi and
+            Nevada have no published 2025 estimate, so they are hatched rather than pale, to avoid
+            mistaking missing data for a low rate.
+          </p>
+          <p>
+            The geographic pattern is consistent with our hypothesis. Four of the five states with
+            the highest estimated obesity prevalence in 2025 (<a
+              href="#fig-map"
+              class="state-link"
+              data-map-state="AL"
+              data-map-year="2025"
+              >Alabama</a
+            >,
+            <a href="#fig-map" class="state-link" data-map-state="KY" data-map-year="2025"
+              >Kentucky</a
+            >,
+            <a href="#fig-map" class="state-link" data-map-state="OK" data-map-year="2025"
+              >Oklahoma</a
+            >, and
+            <a href="#fig-map" class="state-link" data-map-state="TN" data-map-year="2025"
+              >Tennessee</a
+            >) were in the highest-poverty third in 2023. The four states with the lowest prevalence
+            (Colorado, Hawaii, Massachusetts, and New Jersey) were in the lowest-poverty third.
+            <a href="#fig-map" class="state-link" data-map-state="ND" data-map-year="2025"
+              >North Dakota</a
+            >
+            is an exception: it had relatively low poverty but the second-highest obesity estimate.
+          </p>
+          <div class="try">
+            <b>Try it</b>
+            <ul>
+              <li>
+                Click any state, or any
+                <a href="#fig-map" class="state-link" data-map-state="NJ" data-map-year="2025"
+                  >highlighted state name</a
+                >
+                in this article, to see its rates for all adults and for the lowest- and
+                highest-income groups. Dark ticks mark the national rate for each group.
+              </li>
+              <li>
+                Switch the map to
+                <a href="#fig-map" class="state-link" data-map-metric="gap" data-map-year="2025"
+                  >Income obesity gap</a
+                >, or step through the years since 2011 to explore changes in prevalence over time.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <figure id="fig-map">
+          <iframe
+            src="obesity_map.html?embed"
+            title="Interactive map of adult obesity by state, with an income-gap view and county drill-down"
+            height="1250"
+          ></iframe>
+          <figcaption>
+            <span
+              ><b>Figure 1.</b> Adult obesity by state and household income, CDC BRFSS 2011–2025.
+              Hatched states have no published estimate for the selected year. County view: 2023
+              adult obesity estimates (CDC PLACES, 2025 release) and median household income (ACS
+              2019–2023 five-year estimates).</span
+            ><a href="obesity_map.html" target="_blank" rel="noopener noreferrer"
+              >Open full screen</a
+            >
+          </figcaption>
+        </figure>
+
+        <div class="prose">
+          <h2 id="poverty">Poverty, food insecurity, and food environments</h2>
+          <p>
+            The next chart ranks states by the percentage of residents living below the poverty
+            threshold (Census SAIPE, 2023).<sup><a href="#ref-saipe">5</a></sup> It compares obesity
+            prevalence with two distinct aspects of food access.
+          </p>
+          <p>
+            <strong>Food insecurity</strong> describes households whose access to sufficient food is
+            limited or uncertain because of inadequate money or other resources. It is a
+            household-level measure, not a measure of nearby grocery stores or individual hunger. We
+            use the percentage of households experiencing food insecurity, averaged over
+            2021–2023.<sup><a href="#ref-fea">6</a>,<a href="#ref-security">7</a></sup>
+          </p>
+          <p>
+            <strong>Food swamps</strong> are places where outlets commonly selling less nutritious
+            foods are abundant relative to outlets offering nutritious alternatives. Following
+            Cooksey-Stowers, Schwartz, and Brownell (2017), we approximate this using the
+            traditional Retail Food Environment Index (RFEI).<sup><a href="#ref-swamps">8</a></sup>
+          </p>
+          <p class="formula">
+            Food swamp index = (fast-food restaurants + convenience stores) ÷ grocery stores
+          </p>
+          <p>
+            A ratio of 4 indicates four fast-food restaurants or convenience stores for every
+            grocery store. State-level ratios are calculated by aggregating county-level retailer
+            counts from the USDA Food Environment Atlas. Higher ratios indicate a greater relative
+            concentration of outlets commonly selling less nutritious foods.<sup
+              ><a href="#ref-fea">6</a></sup
+            >
+          </p>
+          <div class="try">
+            <b>Try it</b>
+            <ul>
+              <li>
+                Hover a row for exact values. The shaded bands split states into thirds by poverty,
+                and the short vertical marks show each third's average.
+              </li>
+              <li>
+                Switch between food insecurity and food swamp index, then re-sort by the selected
+                measure or obesity. The food swamp view uses separate axes because the index is a
+                ratio, not a percentage.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <figure id="fig-poverty">
+          <iframe
+            src="obesity_poverty.html?embed"
+            data-hide="h1, .dek"
+            title="States ranked by poverty, comparing food insecurity or food swamp index with adult obesity"
+            height="1450"
+          ></iframe>
+          <figcaption>
+            <span
+              ><b>Figure 2.</b> Poverty (2023), household food insecurity (2021–2023), food swamp
+              index (2020 retailer counts), and adult obesity (2024) for 50 states and D.C.</span
+            ><a href="obesity_poverty.html" target="_blank" rel="noopener noreferrer"
+              >Open full screen</a
+            >
+          </figcaption>
+        </figure>
+
+        <div class="stats" role="group" aria-label="Highest- versus lowest-poverty third of states">
+          <div class="stat">
+            <span class="stat-num">36.0%<small> vs 31.3%</small></span
+            ><span class="stat-text"
+              >average adult obesity in the highest- vs lowest-poverty third of states</span
+            >
+          </div>
+          <div class="stat">
+            <span class="stat-num">13.7%<small> vs 10.2%</small></span
+            ><span class="stat-text"
+              >average household food insecurity in the highest- vs lowest-poverty third of
+              states</span
+            >
+          </div>
+          <div class="stat">
+            <span class="stat-num">0.56</span
+            ><span class="stat-text">Pearson correlation between food insecurity and obesity</span>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>
+            In the food insecurity view, the highest-poverty third averaged
+            <span class="num">15.1%</span> poverty, <span class="num">13.7%</span> household food
+            insecurity, and <span class="num">36.0%</span> adult obesity. The middle third averaged
+            11.6%, 11.2%, and 34.3%, respectively. The lowest-poverty third averaged 9.8%, 10.2%,
+            and 31.3%. The obesity averages differ by approximately 4.7 percentage points between
+            the highest- and lowest-poverty thirds.
+          </p>
+          <p>
+            Looking more closely at these relationships, we find that states with higher poverty
+            rates tend to have higher food insecurity (<span class="num">r = 0.72</span>). Moreover,
+            obesity is slightly more closely related to food insecurity (<span class="num"
+              >r = 0.56</span
+            >) than to poverty (<span class="num">r = 0.50</span>). However, some places break this
+            pattern. For example, D.C. has a poverty rate of 15.2%, yet its food insecurity rate
+            (8.8%) and obesity rate (25.5%) are among the lowest. Utah, on the other hand, has a low
+            poverty rate (9.0%) but a food insecurity rate (11.8%) close to the average.
+          </p>
+          <p id="food-swamp-analysis">
+            Switching to the food swamp index reveals a similar pattern. The highest-poverty third
+            of states averaged 8.0 fast-food restaurants or convenience stores per grocery store,
+            compared with 6.7 in the middle third and 6.2 in the lowest-poverty third. Across
+            states, the food swamp index is positively correlated with poverty (r = 0.45) and
+            obesity (r = 0.44). Mississippi had the highest food swamp index and the second-highest
+            obesity rate (40.4%) in 2024. New Jersey had the second-lowest food swamp index and one
+            of the lowest obesity rates (27.7%). However, the pattern is not universal: Nevada had a
+            relatively high food swamp index but an obesity rate of 34.2%, while West Virginia had
+            the highest obesity rate (41.4%) despite a food swamp index below Mississippi's.
+          </p>
+          <p>
+            Together, these findings suggest that food insecurity and food swamps may help explain
+            some of the differences in obesity rates, although exceptions to these patterns suggest
+            that other factors also play a role.
+          </p>
+
+          <h2 id="income">Test 1: The lowest vs the highest incomes</h2>
+          <p>
+            If the hypothesized income disparity is present, adults in the lowest-income households
+            should generally have higher estimated obesity prevalence than adults in the
+            highest-income households.
+            <a href="#fig-map" class="state-link" data-map-metric="gap" data-map-year="2025"
+              >The map</a
+            >
+            measures the difference between these two groups:
+          </p>
+          <p class="formula">
+            Income gap (percentage points) = obesity prevalence under $15,000 − obesity prevalence
+            at $75,000 or more
+          </p>
+          <p>
+            A positive gap means obesity is more common in the lowest-income group, as our claim
+            predicts. A negative gap means the reverse.
+          </p>
+        </div>
+
+        <div class="stats" role="group" aria-label="Income gaps, 2025">
+          <div class="stat">
+            <span class="stat-num">34<small> of 47</small></span
+            ><span class="stat-text"
+              >states where adults in households earning <b>under $15,000</b> had a higher obesity
+              rate than those earning <b>$75,000 or more</b> (72%)</span
+            >
+          </div>
+          <div class="stat">
+            <span class="stat-num" style="color: var(--low)">16</span
+            ><span class="stat-text"
+              >states where obesity prevalence reached 40% or more among adults in households
+              earning <b>under $15,000</b></span
+            >
+          </div>
+          <div class="stat">
+            <span class="stat-num" style="color: var(--high)">3</span
+            ><span class="stat-text"
+              >states where obesity prevalence reached 40% or more among adults in households
+              earning <b>$75,000 or more</b></span
+            >
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>
+            Although most states follow the expected pattern, statewide obesity rates can conceal
+            substantial differences between income groups. In fact, no reporting state had an
+            overall obesity rate of 40% or higher, even though that threshold was reached by the
+            lowest-income group in 16 states. The relationship also varies geographically, with
+            higher estimated obesity rates among the highest-income group in 13 states. The
+            following three states illustrate these differences.
+          </p>
+        </div>
+
+        <figure class="inline-figure" id="fig-states">
+          <div id="chart-states" class="inline-chart" aria-live="polite"></div>
+          <figcaption>
+            <span
+              ><b>Figure 3.</b> Adult obesity by household income in three states, 2025. Whiskers
+              show 95% confidence intervals. Click a state name to see it on the map. Source:
+              BRFSS.</span
+            >
+          </figcaption>
+        </figure>
+
+        <div class="prose">
+          <p>
+            <strong>New Jersey: a large income disparity.</strong>
+            <a href="#fig-map" class="state-link" data-map-state="NJ" data-map-year="2025"
+              >New Jersey</a
+            >
+            had one of the lowest overall estimates, but obesity prevalence was estimated at 36.8%
+            in its lowest-income group and 23.2% in its highest-income group. The difference of
+            <span class="num">13.6</span> percentage points was the largest positive income gap
+            among reporting states.
+          </p>
+          <p>
+            <strong>Alabama: high prevalence in both income groups.</strong>
+            <a href="#fig-map" class="state-link" data-map-state="AL" data-map-year="2025"
+              >Alabama</a
+            >
+            had the highest overall estimate, yet its lowest- and highest-income groups had similar
+            estimated prevalence (40.3% and 40.0%). A 0.3-percentage-point gap illustrates that a
+            high statewide rate does not necessarily imply a large income disparity.
+          </p>
+          <p>
+            <strong>North Dakota: a reversed income gap.</strong> In
+            <a href="#fig-map" class="state-link" data-map-state="ND" data-map-year="2025"
+              >North Dakota</a
+            >, the highest-income group had higher estimated prevalence, yielding a gap of
+            <span class="num">−7.0</span> percentage points. The lowest-income estimate was based on
+            just 147 respondents and had a wide 95% confidence interval (23.1%–42.4%). While this
+            introduces uncertainty, North Dakota illustrates that higher obesity rates are not
+            exclusive to lower-income groups.
+          </p>
+
+          <h3 id="trend">The national income gap over time</h3>
+          <p>
+            In the national BRFSS series, the lowest-income group had higher estimated obesity
+            prevalence every year from 2011 through 2025. The gap narrowed, although the largest
+            annual change coincided with a revision to the income question.
+          </p>
+        </div>
+
+        <figure class="inline-figure" id="fig-trend">
+          <div id="chart-trend" class="inline-chart" aria-live="polite"></div>
+          <figcaption>
+            <span
+              ><b>Figure 4.</b> U.S. adult obesity by household income, 2011–2025. The shaded band
+              is the income gap. Hover for each year's values. Source: BRFSS.</span
+            >
+          </figcaption>
+        </figure>
+
+        <div class="prose">
+          <p>
+            From 2011 to 2020, the gap ranged from 7.8 to 10.2 percentage points before falling from
+            8.9 to 5.0 in 2021. That year, BRFSS split its previously open-ended $75,000-or-more
+            income category into several narrower brackets, extending up to $200,000 or more.<sup
+              ><a href="#ref-income-method">10</a></sup
+            >
+            The sample size for the group labeled $75,000 or more in our dataset fell from 111,806
+            to 44,695, while its obesity estimate rose 4.7 percentage points. The change in income
+            categories raises questions about whether the estimates are directly comparable, so we
+            examine the two periods separately. From 2021 to 2025, the gap narrowed to 2.8
+            percentage points as obesity decreased from 38.7% to 37.4% in the lowest-income group
+            and increased from 33.7% to 34.6% in the higher-income group. The narrowing gap
+            therefore reflects changes in both groups, rather than improvements across both.
+          </p>
+          <p>
+            <strong>Down to the county.</strong> Select <strong>Explore counties</strong> in
+            <a href="#fig-map" class="state-link" data-map-year="2025">Figure 1</a> to compare
+            county-level obesity prevalence and median household income. Across 2,954 counties with
+            both estimates, higher median household income was associated with lower obesity
+            prevalence (<span class="num">r = −0.60</span>). Counties with median household incomes
+            below $60,000 averaged 39.9% adult obesity, compared with 31.3% among counties at
+            $90,000 or more. These averages give equal weight to each county, regardless of its
+            population size. The obesity figures are 2023 model-based CDC PLACES estimates, paired
+            with ACS 2019–2023 median household income.<sup
+              ><a href="#ref-places">3</a>,<a href="#ref-acs">4</a></sup
+            >
+          </p>
+          <p>
+            <strong>Test 1 verdict:</strong> The findings generally support our hypothesis. Most
+            reporting states show higher obesity prevalence in the lowest-income group, and counties
+            with lower median household incomes tend to have higher obesity rates. However, the size
+            and direction of the income gap vary across states, suggesting that income alone does
+            not account for these differences.
+          </p>
+
+          <h2 id="produce">Test 2: Fruit and vegetables</h2>
+          <p>
+            If less frequent fruit and vegetable consumption is associated with higher obesity
+            rates, and differences in consumption between income groups align with differences in
+            obesity prevalence, this would suggest that dietary behaviors may help explain
+            income-related obesity disparities. BRFSS measures the percentage of adults reporting
+            fruit or vegetable consumption less than once daily; it does not measure total servings
+            or overall diet quality. The first scatterplot compares overall state estimates of
+            obesity and fruit and vegetable consumption, with options to explore other health
+            behaviors. The second compares the lower-income minus higher-income gap in the selected
+            behavior with the corresponding obesity gap. Both charts calculate Pearson correlations
+            using states with complete estimates for the selected year and groups.
+          </p>
+          <div class="try">
+            <b>Try it</b>
+            <ul>
+              <li>
+                The chart opens on fruit. Switch to
+                <a href="#fig-scatter" class="state-link" data-scatter-behavior="Q019"
+                  >vegetables less than once a day</a
+                >,
+                <a href="#fig-scatter" class="state-link" data-scatter-behavior="Q043"
+                  >meets aerobic activity guideline</a
+                >, or back to
+                <a href="#fig-scatter" class="state-link" data-scatter-behavior="Q018">fruit</a>.
+              </li>
+              <li>
+                Click a state in either chart or use the state menu under Explore a state to
+                highlight it in both charts. The available fruit and vegetable estimates in our
+                extract are from 2017, 2019, 2021, and 2025.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <figure id="fig-scatter">
+          <iframe
+            src="obesity_scatter.html?embed"
+            data-behavior="Q018"
+            title="Linked scatterplots of dietary behaviors, physical activity, and adult obesity by state and by income gap"
+            height="1600"
+          ></iframe>
+          <figcaption>
+            <span
+              ><b>Figure 5.</b> Dietary behaviors, physical activity, and adult obesity by state and
+              income gap, BRFSS.</span
+            ><a href="obesity_scatter.html" target="_blank" rel="noopener noreferrer"
+              >Open full screen</a
+            >
+          </figcaption>
+        </figure>
+
+        <div
+          class="stats"
+          role="group"
+          aria-label="Health behavior correlations, 2025 diet and 2023 aerobic activity"
+        >
+          <div class="stat">
+            <span class="stat-num">0.67<small> vs −0.05</small></span
+            ><span class="stat-text"
+              >fruit–obesity correlation for overall state rates vs income gaps, respectively (47
+              states, 2025)</span
+            >
+          </div>
+          <div class="stat">
+            <span class="stat-num">0.28<small> vs 0.34</small></span
+            ><span class="stat-text"
+              >vegetable–obesity correlation for overall state rates vs income gaps, respectively
+              (47 states, 2025)</span
+            >
+          </div>
+          <div class="stat">
+            <span class="stat-num">−0.63<small> vs −0.36</small></span
+            ><span class="stat-text"
+              >meeting the aerobic activity guideline–obesity correlation for overall state rates vs
+              income gaps, respectively (48 states, 2023)</span
+            >
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>
+            <strong>Fruit: a strong relationship across states.</strong> In 2025, states where more
+            adults ate fruit less than once daily tended to have higher obesity rates (<span
+              class="num"
+              >r = 0.67</span
+            >). However, when comparing income gaps, the relationship with obesity nearly disappears
+            (r = −0.05). Although infrequent fruit consumption was more common among the
+            lowest-income adults in 38 of 47 states, states with larger differences in fruit
+            consumption did not consistently have larger differences in obesity.
+          </p>
+          <p>
+            <strong>Vegetables: a clearer relationship between income gaps.</strong> Unlike fruit,
+            infrequent vegetable consumption had a weak overall association with obesity (<span
+              class="num"
+              >r = 0.28</span
+            >), but the relationship between the two income gaps was somewhat stronger (<span
+              class="num"
+              >r = 0.34</span
+            >). In 46 of 47 states, infrequent vegetable consumption was more common among adults in
+            the lowest-income group. In 33 of those states, the lowest-income group also had a
+            higher obesity rate than the highest-income group. This suggests that differences in
+            vegetable consumption may be more relevant to income-related obesity disparities than
+            differences in fruit consumption.
+          </p>
+          <p>
+            <strong>Physical activity: a consistent income disparity.</strong> Switching the
+            visualization to
+            <a href="#fig-scatter" class="state-link" data-scatter-behavior="Q043"
+              >meets aerobic activity guideline</a
+            >
+            reveals a strong negative relationship with overall obesity rates in 2023, the latest
+            available year for this measure (<span class="num">r = −0.63</span>). In all 48
+            reporting states, adults in households earning $75,000 or more were more likely to meet
+            the guideline than adults in households earning under $15,000. Nationally, 66.2% of
+            adults in the highest-income group met the aerobic activity guideline, compared with
+            42.8% in the lowest-income group. The income-gap correlation was also moderately
+            negative (r = −0.36), indicating that states with larger shortfalls in aerobic activity
+            among lower-income adults tended to have larger obesity disparities.
+          </p>
+          <p>
+            <strong>Test 2 verdict:</strong> Fruit consumption shows a strong association with
+            obesity across states, but differences in fruit consumption between income groups do not
+            track differences in obesity. Vegetable consumption shows a weaker overall association
+            but a clearer, moderate relationship between income gaps. Beyond diet, meeting the
+            aerobic activity guideline is strongly associated with lower overall obesity rates, and
+            differences in aerobic activity between income groups are moderately associated with
+            differences in obesity prevalence. Together, these findings suggest that examining both
+            dietary and physical activity habits may provide a more complete understanding of
+            income-related obesity disparities.
+          </p>
+
+          <h2 id="verdict">Does the evidence support our claim?</h2>
+          <ul class="takeaways">
+            <li>
+              <strong>Higher poverty is associated with higher obesity prevalence.</strong> The
+              highest-poverty third averaged 36.0% adult obesity, compared with 31.3% in the
+              lowest-poverty third.
+            </li>
+            <li>
+              <strong
+                >Food insecurity and food swamps are associated with higher obesity
+                prevalence.</strong
+              >
+              Both have moderate positive correlations with obesity (r = 0.56 and 0.44,
+              respectively) and are more common in states with higher poverty rates (r = 0.72 and
+              0.45, respectively).
+            </li>
+            <li>
+              <strong>Income disparities are common but vary by state.</strong> The lowest-income
+              group had higher estimated prevalence in 34 of 47 reporting states. Gaps ranged from
+              −7.0 percentage points in North Dakota to +13.6 in New Jersey.
+            </li>
+            <li>
+              <strong
+                >Diet and physical activity may help explain income-related obesity
+                disparities.</strong
+              >
+              Infrequent fruit consumption and meeting the aerobic activity guideline have strong
+              overall associations with obesity (r = 0.67 and −0.63, respectively). Vegetable
+              consumption and aerobic activity show moderate income-gap associations (r = 0.34 and
+              −0.36, respectively). Differences in produce consumption offer a partial explanation,
+              while considering a broader range of health behaviors may provide a more complete
+              picture of income-related obesity disparities.
+            </li>
+            <li>
+              <strong>Other possible pathways remain untested.</strong> Additional demographic
+              characteristics collected by BRFSS, such as age, sex, race and ethnicity, and
+              educational attainment, may help explain the observed differences but were not
+              examined in our analysis. Our findings demonstrate correlations, not causation.
+            </li>
+          </ul>
+          <p>
+            For a health department deciding where to focus its efforts, these findings point to
+            communities where high poverty, food insecurity, and obesity overlap. Listening to
+            lower-income residents in these communities could help identify barriers to accessing
+            nutritious foods and engaging in physical activity, informing efforts to make healthy
+            behaviors more accessible.
+          </p>
+
+          <h3>Limits of these data</h3>
+          <p>
+            <strong>Data coverage and reliability.</strong> California, Mississippi, and Nevada are
+            missing from our 2025 BRFSS data. Smaller income-group samples also introduce greater
+            uncertainty, as reflected in wider confidence intervals.
+          </p>
+          <p>
+            <strong>Income comparisons.</strong> Our analysis primarily focuses on the lowest and
+            highest household-income brackets, leaving middle-income groups less explored. Changes
+            to the BRFSS income question in 2021 also complicate comparisons over time.
+          </p>
+          <p>
+            <strong>Health and dietary measures.</strong> BRFSS relies on self-reported height,
+            weight, and health behaviors. Fruit and vegetable consumption frequency does not capture
+            portion sizes or overall diet quality.
+          </p>
+          <p>
+            <strong>Food affordability and accessibility.</strong> Food insecurity is an indirect
+            measure of food access. None of our data directly measure food prices or how far
+            residents live from a grocery store. Food swamp ratios also group fast-food restaurants
+            and convenience stores together without accounting for differences in the nutritional
+            quality of the foods they offer.
+          </p>
+          <p>
+            <strong>Interpretation of results.</strong> Our data sources do not all cover the same
+            years, meaning some sections provide more recent insights than others. Additionally, our
+            correlations reflect aggregate patterns without controlling for other contributing
+            factors or establishing causation.
+          </p>
+          <p>
+            <strong>Next steps.</strong> Future work could examine local food prices to better
+            understand how the affordability of nutritious foods contributes to income-related
+            obesity disparities. This analysis could also extend to other aspects of the local
+            environment, such as how far residents live from recreational facilities and how much it
+            costs to use them. Examining how frequently individuals consult healthcare professionals
+            could provide further insight into the role of access to preventive health measures and
+            guidance.
+          </p>
+
+          <h2 id="sources">Sources and methods</h2>
+          <ol class="refs">
+            <li id="ref-brfss">
+              Centers for Disease Control and Prevention.
+              <a
+                href="https://data.cdc.gov/Nutrition-Physical-Activity-and-Obesity/Nutrition-Physical-Activity-and-Obesity-Behavioral/hn4x-zwk7"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Nutrition, Physical Activity, and Obesity: Behavioral Risk Factor Surveillance
+                System</a
+              >
+              [Data set]. Retrieved November 11, 2026 via Data.gov. State and national estimates by
+              household income for obesity, fruit and vegetable consumption, and physical activity,
+              2011–2025. Used in Figures 1, 3, 4 and 5, and for the 2024 obesity values in Figure 2.
+            </li>
+            <li id="ref-cdc-facts">
+              Centers for Disease Control and Prevention.
+              <a
+                href="https://www.cdc.gov/obesity/adult-obesity-facts/index.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Adult Obesity Facts</a
+              >. Health consequences and estimated medical costs of obesity.
+            </li>
+            <li id="ref-places">
+              Centers for Disease Control and Prevention.
+              <a
+                href="https://www.cdc.gov/places/index.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                >PLACES: Local Data for Better Health</a
+              >, 2025 release (2023 county estimates), field <code>OBESITY_CrudePrev</code>. Used in
+              the county view of Figure 1.
+            </li>
+            <li id="ref-acs">
+              U.S. Census Bureau.
+              <a
+                href="https://www.census.gov/programs-surveys/acs"
+                target="_blank"
+                rel="noopener noreferrer"
+                >American Community Survey</a
+              >
+              2019–2023 five-year estimates, county median household income, via the
+              <a
+                href="https://github.com/openintrostat/openintro/blob/main/data-raw/county_2023/county_2023.csv"
+                target="_blank"
+                rel="noopener noreferrer"
+                >OpenIntro county_2023 extract</a
+              >. County boundaries:
+              <a
+                href="https://tigerweb.geo.census.gov/arcgis/rest/services/Generalized_ACS2023/State_County/MapServer/12"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Census TIGERweb</a
+              >.
+            </li>
+            <li id="ref-saipe">
+              U.S. Census Bureau.
+              <a
+                href="https://www.census.gov/programs-surveys/saipe.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Small Area Income and Poverty Estimates (SAIPE)</a
+              >, 2023. Percent of people of all ages in poverty, as published by the USDA Economic
+              Research Service.
+            </li>
+            <li id="ref-fea">
+              USDA Economic Research Service.
+              <a
+                href="https://www.ers.usda.gov/data-products/food-environment-atlas"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Food Environment Atlas</a
+              >, 2025 release. Percent of households food insecure, 2021–2023 average; grocery,
+              convenience, and fast-food retailer counts, 2020.
+              <a
+                href="https://www.ers.usda.gov/data-products/food-environment-atlas/documentation"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Indicator documentation</a
+              >.
+            </li>
+            <li id="ref-security">
+              USDA Economic Research Service.
+              <a
+                href="https://www.ers.usda.gov/topics/food-nutrition-assistance/food-security-in-the-us/definitions-of-food-security"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Definitions of Food Security</a
+              >. Household food insecurity definition.
+            </li>
+            <li id="ref-swamps">
+              Cooksey-Stowers, K., Schwartz, M. B., &amp; Brownell, K. D. (2017).
+              <a
+                href="https://doi.org/10.3390/ijerph14111366"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Food swamps predict obesity rates better than food deserts in the United States</a
+              >. <em>International Journal of Environmental Research and Public Health, 14</em>(11),
+              1366. Traditional RFEI definition.
+            </li>
+            <li id="ref-prices">
+              Carlson, A., &amp; Frazão, E. (2012).
+              <a
+                href="https://ers.usda.gov/publications/44679"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Are Healthy Foods Really More Expensive? It Depends on How You Measure the Price</a
+              >. USDA Economic Research Service, EIB-96.
+            </li>
+            <li id="ref-income-method">
+              CDC.
+              <a
+                href="https://www.cdc.gov/brfss/annual_data/annual_2021.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                >2021 BRFSS Survey Data and Documentation</a
+              >;
+              <a
+                href="https://www.cdc.gov/brfss/annual_data/2020/Summary_Matrix_20.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                >2020</a
+              >
+              and
+              <a
+                href="https://www.cdc.gov/brfss/annual_data/2021/summary_matrix_21.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                >2021 calculated-variable matrices</a
+              >. Income-question and coding changes; see also the
+              <a
+                href="https://www.cdc.gov/brfss/annual_data/2021/pdf/2021-calculated-variables-version4-508.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                >2021 calculated-variable documentation</a
+              >.
+            </li>
+          </ol>
+          <p class="caveat">
+            <strong>Methods:</strong> The obesity income gap is calculated as the lower-income
+            obesity rate minus the higher-income obesity rate, in percentage points. Gaps in other
+            health behaviors are calculated in the same way. Correlations are Pearson coefficients,
+            and geographic averages give equal weight to each state or county with available data.
+            Missing values are excluded. State food swamp ratios are calculated using summed
+            retailer counts from counties with complete data.
+          </p>
+        </div>
+      </article>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script src="brfss.js"></script>
+    <script src="article-charts.js"></script>
+    <script type="module" src="article-food-swamp.js"></script>
+
+    <footer>Built with D3.js for SI 649 / EECS 548, Fall 2026.</footer>
+
+    <script>
+      // Resize embedded charts to fit their content.
+      for (const frame of document.querySelectorAll("iframe")) {
+        let observer;
+        frame.addEventListener("load", () => {
+          observer?.disconnect();
+          try {
+            const doc = frame.contentDocument;
+            if (!doc?.body) return;
+            // Hide repeated chart headings when embedded.
+            if (frame.dataset.hide && !doc.getElementById("article-hide")) {
+              const style = doc.createElement("style");
+              style.id = "article-hide";
+              style.textContent = frame.dataset.hide + "{display:none!important}";
+              doc.head.append(style);
+            }
+            const resize = () => {
+              const height =
+                Math.ceil(
+                  Math.max(doc.body.scrollHeight, doc.body.getBoundingClientRect().height)
+                ) + 8;
+              if (height > 100 && Math.abs(frame.offsetHeight - height) > 2)
+                frame.style.height = height + "px";
+            };
+            observer = new ResizeObserver(resize);
+            observer.observe(doc.body);
+            resize();
+          } catch (_) {
+            /* Use fixed heights when frame access is unavailable. */
+          }
+        });
+      }
+    </script>
+  </body>
 </html>
