@@ -121,7 +121,7 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
     const active=c=>filter&&c.o===filter.o&&c.i===filter.i;
     const label=c=>[c.o==null?null:ol[c.o]+" obesity",c.i==null?null:il[c.i]+" income"].filter(Boolean).join(", ");
     const marks=svg.selectAll("rect.swatch").data(cells).join("rect").attr("class","swatch").attr("x",(d,k)=>mode==="both"?91+d.i*83:60+k*83).attr("y",d=>mode==="both"?12+(2-d.o)*39:8).attr("width",mode==="both"?79:79).attr("height",mode==="both"?35:24).attr("fill",d=>d.c).attr("stroke",d=>active(d)?"#182f31":"#fff").attr("stroke-width",d=>active(d)?3:1).attr("tabindex",0).attr("role","button").attr("aria-label",label).attr("aria-pressed",d=>String(!!active(d))).style("cursor","pointer");
-    function toggle(d){filter=active(d)?null:{o:d.o,i:d.i};renderLegend();highlight();}
+    function toggle(d){filter=active(d)?null:{o:d.o,i:d.i};hovered=null;if(filter)choose(null);renderLegend();highlight();}
     marks.on("click",(_,d)=>toggle(d)).on("keydown",(e,d)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(d);}});
     marks.append("title").text(label);
     if(mode==="both"){
@@ -136,6 +136,7 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
     }
     if(mode!=="obesity")root.append("span").text("Income groups use approximate thirds of counties in each state.");
     root.append("span").text("Gray = missing estimate");
+    if(filter)root.append("span").text("Gray outlines = counties outside the selected class");
     if(filter)root.append("button").attr("type","button").text("Clear legend selection").on("click",()=>{filter=null;renderLegend();highlight();});
   }
   function renderCountyMap() {
@@ -150,10 +151,12 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
     paths.on("click",(e,d)=>{e.stopPropagation();choose(d.row.id);}).on("keydown",(e,d)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(d.row.id);}}).on("pointerenter",(_,d)=>{hovered=d.row.id;highlight();}).on("pointerleave",()=>{hovered=null;highlight();});
   }
   function highlight() {
-    d3.select("#county-svg").selectAll("path").attr("fill",d=>color(d.row)).attr("aria-pressed",d=>String(d.row.id===selected)).attr("opacity",d=>d.row.id===selected||matching(d.row)?1:.15).attr("stroke",d=>d.row.id===selected||d.row.id===hovered?"#182f31":"#fff").attr("stroke-width",d=>d.row.id===selected||d.row.id===hovered?2.4:.8);
+    d3.select("#county-svg").selectAll("path").attr("fill",d=>matching(d.row)?color(d.row):"none").attr("aria-pressed",d=>String(d.row.id===selected)).attr("stroke",d=>d.row.id===selected||d.row.id===hovered?"#182f31":matching(d.row)?"#fff":"#a9ada7").attr("stroke-width",d=>d.row.id===selected||d.row.id===hovered?2.4:.8);
   }
   function choose(id) {
-    selected=id;const d=countyRows.find(r=>r.id===id);
+    const d=countyRows.find(r=>r.id===id);
+    if(d&&!matching(d)){filter=null;renderLegend();}
+    selected=id;
     $("county-select").value=id||"";
     $("county-name").textContent=d?.name||"Select a county";
     $("county-obesity").textContent=pct(d?.obesity);
@@ -178,7 +181,7 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
     if(noRelease && mode!=="income"){mode="income";$("county-mode").value=mode;renderLegend();}
     $("county-status").textContent=countyRows.length+" counties / county equivalents · "+pairedCount+" with both map measures"+(noRelease?" · CDC did not publish 2023 obesity estimates for this state; income remains available.":"")+(warning?" · "+warning+".":"");
     if(!countyRows.length){$("county-status").textContent="County data could not load. Return to the national map or choose another state. "+warning;return;}
-    d3.select("#county-select").selectAll("option").data(countyRows).join("option").attr("value",d=>d.id).text(d=>d.name);
+    d3.select("#county-select").selectAll("option").data([{id:"",name:"Select a county"},...countyRows]).join("option").attr("value",d=>d.id).text(d=>d.name);
     renderCountyMap();
     choose(countyRows.find(d=>Number.isFinite(d.obesity)&&Number.isFinite(d.income))?.id||countyRows[0].id);
   }
