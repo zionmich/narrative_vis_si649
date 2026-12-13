@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Obesity and income | SI 649</title>
 <meta name="description" content="Where U.S. adult obesity is highest, how it differs by household income, and how poverty, food insecurity and everyday health behaviors fit into the picture.">
+<link rel="stylesheet" href="palette.css">
 <style>
-:root{color-scheme:light;--low:#176963;--high:#c0602c;--ink:#182f31;--teal:#176963;--line:#cdd6cd;--muted:#465b5a;--soft:#eaf1e9;--paper:#fffefa}
+:root{color-scheme:light;--low:var(--teal);--high:var(--accent);--ink:#182f31;--line:#cdd6cd;--muted:#465b5a;--soft:#eaf1e9;--paper:#fffefa}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 "DM Sans",Arial,sans-serif}
 a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
-a:focus-visible{outline:3px solid #b74621;outline-offset:2px}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 /* Masthead */
 header{border-bottom:1px solid var(--line)}
@@ -22,13 +23,13 @@ h1{font:normal clamp(34px,5.4vw,56px)/1.1 Georgia,serif;margin:0 0 16px}
 .byline{font-size:16px;font-weight:700;color:var(--ink);margin:0 0 4px}
 .meta{font-size:14px;color:var(--muted);margin:0}
 
-/* Sticky section navigation, in story order */
+/* Section navigation */
 nav{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);background:#fff}
 nav>div{max-width:1120px;margin:auto;padding:8px 24px;display:flex;gap:6px;flex-wrap:wrap}
 nav a{font-weight:600;font-size:15px;text-decoration:none;padding:7px 11px;border-radius:6px}
 nav a:hover,nav a:focus-visible{background:var(--soft)}
 
-/* Article body: a readable prose column, with wider figures */
+/* Article and figure layout */
 main{padding:8px 0 24px}
 .prose{max-width:680px;margin:0 auto;padding:0 24px;font:19px/1.65 Georgia,serif}
 .prose p{margin:0 0 1.1em}
@@ -67,7 +68,7 @@ footer{max-width:680px;margin:40px auto 0;padding:18px 24px 32px;border-top:1px 
   figure{padding:0 8px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-/* Big-number callouts */
+/* Summary statistics */
 .stats{max-width:900px;margin:8px auto 30px;padding:0 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .stat{border-top:3px solid var(--ink);padding-top:10px}
 .stat-num{display:block;font:700 clamp(36px,5vw,52px)/1 Georgia,serif;color:var(--ink);margin-bottom:6px;font-variant-numeric:tabular-nums}
@@ -99,10 +100,10 @@ footer{max-width:680px;margin:40px auto 0;padding:18px 24px 32px;border-top:1px 
 .ac-value{font-size:13px;font-weight:700;fill:var(--ink);font-variant-numeric:tabular-nums}
 .ac-inbar{fill:#fff}
 .ac-tick{font-size:12px;fill:var(--muted)}
-.ac-gap{fill:#e7dccd;opacity:.75}
+.ac-gap{fill:#f1e1d3;opacity:.75}
 .ac-break{stroke:var(--ink);stroke-dasharray:4 4;stroke-width:1}
 .ac-note{font-size:12px;fill:var(--ink);font-weight:600}
-.ac-gaplabel{font-size:12px;font-weight:700;fill:#7a5a3a;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.ac-gaplabel{font-size:12px;font-weight:700;fill:#88401e;paint-order:stroke;stroke:#fff;stroke-width:3px}
 .ac-endlabel{font-size:13px;font-weight:700}
 .ac-rule{stroke:var(--ink);stroke-width:1;opacity:.5}
 .ac-tip{position:fixed;pointer-events:none;z-index:20;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:13px/1.45 "DM Sans",Arial,sans-serif;color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.12);transition:opacity .1s}
@@ -229,7 +230,7 @@ footer{max-width:680px;margin:40px auto 0;padding:18px 24px 32px;border-top:1px 
   <p>If less frequent fruit and vegetable consumption is associated with higher obesity rates, and differences in consumption between income groups align with differences in obesity prevalence, this would suggest that dietary behaviors may help explain income-related obesity disparities. BRFSS measures the percentage of adults reporting fruit or vegetable consumption less than once daily; it does not measure total servings or overall diet quality. The first scatterplot compares overall state estimates of obesity and fruit and vegetable consumption, with options to explore other health behaviors. The second compares the lower-income minus higher-income gap in the selected behavior with the corresponding obesity gap. Both charts calculate Pearson correlations using states with complete estimates for the selected year and groups.</p>
   <div class="try"><b>Try it</b><ul>
     <li>The chart opens on fruit. Switch to <a href="#fig-scatter" class="state-link" data-scatter-behavior="Q019">vegetables less than once a day</a>, <a href="#fig-scatter" class="state-link" data-scatter-behavior="Q043">meets aerobic activity guideline</a>, or back to <a href="#fig-scatter" class="state-link" data-scatter-behavior="Q018">fruit</a>.</li>
-    <li>Find your state in the menu: it is highlighted in both charts. The available fruit and vegetable estimates in our extract are from 2017, 2019, 2021, and 2025.</li>
+    <li>Click a state in either chart or use the state menu under Explore a state to highlight it in both charts. The available fruit and vegetable estimates in our extract are from 2017, 2019, 2021, and 2025.</li>
   </ul></div>
 </div>
 
@@ -294,7 +295,7 @@ footer{max-width:680px;margin:40px auto 0;padding:18px 24px 32px;border-top:1px 
 <footer>Built with D3.js for SI 649 / EECS 548, Fall 2026.</footer>
 
 <script>
-// Keep each visualization isolated in its own page, but size its frame to fit its content.
+// Resize embedded charts to fit their content.
 for (const frame of document.querySelectorAll('iframe')) {
   let observer;
   frame.addEventListener('load', () => {
@@ -302,8 +303,7 @@ for (const frame of document.querySelectorAll('iframe')) {
     try {
       const doc = frame.contentDocument;
       if (!doc?.body) return;
-      // Hide parts of a chart page that the article already provides (its headline and intro),
-      // without editing the chart page itself.
+      // Hide repeated chart headings when embedded.
       if (frame.dataset.hide && !doc.getElementById('article-hide')) {
         const style = doc.createElement('style');
         style.id = 'article-hide';
@@ -317,7 +317,7 @@ for (const frame of document.querySelectorAll('iframe')) {
       observer = new ResizeObserver(resize);
       observer.observe(doc.body);
       resize();
-    } catch (_) { /* Standalone file:// browsers may restrict frame access; fixed heights remain available. */ }
+    } catch (_) { /* Use fixed heights when frame access is unavailable. */ }
   });
 }
 </script>

@@ -1,5 +1,4 @@
-/* Linked state income profiles and county drill-down. County measures are
- * geographic estimates; they are never treated as income-stratified prevalence. */
+/* State income profiles and county maps use separate estimates. */
 window.createCountyDrilldown = function({states, rows, getView, selectState, restore, hideTip}) {
   const $ = id => document.getElementById(id);
   const brackets = [
@@ -16,9 +15,9 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
   let countyState = null, countyRows = [], selected = null, hovered = null, mode = "both", filter = null, request = 0, geometry = null, warning = "";
   const cache = new Map();
   const palette = [
-    ["#cbdbe7","#79aac9","#276b9e"],
-    ["#f1e3c6","#deb875","#ab751a"],
-    ["#e5ccd9","#c98eaf","#943862"]
+    ["#d6e4ef","#7ea9cb","#2c6a97"],
+    ["#f3dfcf","#dda06c","#b86a1e"],
+    ["#efd6d6","#d78686","#ab4148"]
   ];
   const oi = d3.scaleThreshold().domain([30,40]).range([0,1,2]);
   const ii = d3.scaleThreshold().domain([60000,90000]).range([0,1,2]);
@@ -32,10 +31,12 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
   }
   const shortMoney=v=>"$"+d3.format(",.0f")(v/1000)+"k";
   const missing = "#d7d9d5";
+  const obesityColors = ["#e4ecdf", "#84b794", "#15594e"];
+  const incomeColors = ["var(--county-income-light)", "var(--county-income-mid)", "var(--county-income-dark)"];
   function color(d) {
     const o = Number.isFinite(d.obesity), i = Number.isFinite(d.income);
-    if(mode==="obesity") return o ? ["#dbe9da","#85b69a","#17654f"][oi(d.obesity)] : missing;
-    if(mode==="income") return i ? ["#d9e5ec","#82adca","#276b9e"][ii(d.income)] : missing;
+    if(mode==="obesity") return o ? obesityColors[oi(d.obesity)] : missing;
+    if(mode==="income") return i ? incomeColors[ii(d.income)] : missing;
     return o&&i ? palette[oi(d.obesity)][ii(d.income)] : missing;
   }
   function matching(d) {
@@ -47,7 +48,7 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
   function updateStateButton(code) {
     $("county-open").textContent = "Explore "+(stateByCode.get(code)?.name||"state")+" counties";
   }
-  // Only the selected state's six income-specific BRFSS estimates are plotted.
+  // Plot the selected state's six income brackets.
   function renderStateProfile(year, code) {
     const svg = d3.select("#state-profile"); svg.selectAll("*").remove();
     const name = stateByCode.get(code)?.name || code;
@@ -64,13 +65,13 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
     svg.append("text").attr("x",190).attr("y",229).attr("text-anchor","middle").attr("font-size",10).attr("fill","#465b5a").text("Annual household income ($)");
     const values=brackets.map(([g,label])=>({g,label,v:survey.get([year,code,g].join("|"))??null}));
     const line=d3.line().defined(p=>Number.isFinite(p.v)).x(p=>x(p.g)).y(p=>y(p.v));
-    svg.append("path").attr("d",line(values)).attr("fill","none").attr("stroke","#176963").attr("stroke-width",2.5);
+    svg.append("path").attr("d",line(values)).attr("fill","none").attr("stroke","var(--teal)").attr("stroke-width",2.5);
     const valid=values.filter(d=>Number.isFinite(d.v));
-    svg.selectAll("circle").data(valid).join("circle").attr("cx",d=>x(d.g)).attr("cy",d=>y(d.v)).attr("r",3.5).attr("fill","#176963").append("title").text(d=>name+" · "+d.label+" · "+pct(d.v));
-    svg.selectAll("text.value-label").data(valid).join("text").attr("class","value-label").attr("x",d=>x(d.g)).attr("y",d=>y(d.v)-10).attr("text-anchor","middle").attr("font-size",9).attr("stroke","#fff").attr("stroke-width",3).attr("stroke-linejoin","round").attr("paint-order","stroke").attr("fill","#176963").text(d=>pct(d.v));
+    svg.selectAll("circle").data(valid).join("circle").attr("cx",d=>x(d.g)).attr("cy",d=>y(d.v)).attr("r",3.5).attr("fill","var(--teal)").append("title").text(d=>name+" · "+d.label+" · "+pct(d.v));
+    svg.selectAll("text.value-label").data(valid).join("text").attr("class","value-label").attr("x",d=>x(d.g)).attr("y",d=>y(d.v)-10).attr("text-anchor","middle").attr("font-size",9).attr("stroke","#fff").attr("stroke-width",3).attr("stroke-linejoin","round").attr("paint-order","stroke").attr("fill","var(--teal)").text(d=>pct(d.v));
     $("profile-readout").textContent=name+" · "+year+" · "+valid.length+" of 6 income groups reporting";
   }
-  // Public endpoints. Timeouts and partial-data handling keep the state view usable.
+  // Fetch boundaries with a timeout.
   async function json(url) {
     const controller = new AbortController(), timer = setTimeout(()=>controller.abort(),18000);
     try { const response = await fetch(url,{signal:controller.signal}); if(!response.ok) throw Error("HTTP "+response.status); return await response.json(); }
@@ -116,7 +117,7 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
     const root=d3.select("#county-key");root.selectAll("*").remove();
     const ol=["<30%","30–<40%","≥40%"], [lo,hi]=ii.domain(), il=["<"+shortMoney(lo),shortMoney(lo)+"–<"+shortMoney(hi),"≥"+shortMoney(hi)];
     const svg=root.append("svg").attr("viewBox",mode==="both"?"0 0 350 195":"0 0 350 83").attr("role","group").attr("aria-label","Map color legend; select a class to highlight matching counties");
-    const cells=mode==="both"?d3.cross([0,1,2],[0,1,2],(o,i)=>({o,i,c:palette[o][i]})):d3.range(3).map(k=>mode==="obesity"?{o:k,i:null,c:["#dbe9da","#85b69a","#17654f"][k]}:{o:null,i:k,c:["#d9e5ec","#82adca","#276b9e"][k]});
+    const cells=mode==="both"?d3.cross([0,1,2],[0,1,2],(o,i)=>({o,i,c:palette[o][i]})):d3.range(3).map(k=>mode==="obesity"?{o:k,i:null,c:obesityColors[k]}:{o:null,i:k,c:incomeColors[k]});
     const active=c=>filter&&c.o===filter.o&&c.i===filter.i;
     const label=c=>[c.o==null?null:ol[c.o]+" obesity",c.i==null?null:il[c.i]+" income"].filter(Boolean).join(", ");
     const marks=svg.selectAll("rect.swatch").data(cells).join("rect").attr("class","swatch").attr("x",(d,k)=>mode==="both"?91+d.i*83:60+k*83).attr("y",d=>mode==="both"?12+(2-d.o)*39:8).attr("width",mode==="both"?79:79).attr("height",mode==="both"?35:24).attr("fill",d=>d.c).attr("stroke",d=>active(d)?"#182f31":"#fff").attr("stroke-width",d=>active(d)?3:1).attr("tabindex",0).attr("role","button").attr("aria-label",label).attr("aria-pressed",d=>String(!!active(d))).style("cursor","pointer");
@@ -133,7 +134,7 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
       (mode==="obesity"?ol:il).forEach((v,i)=>svg.append("text").attr("x",99+i*83).attr("y",48).attr("text-anchor","middle").attr("font-size",11).text(v));
       svg.append("text").attr("x",175).attr("y",68).attr("text-anchor","middle").attr("font-size",12).text(mode==="obesity"?"Obesity prevalence":"Median household income");
     }
-    if(mode!=="obesity")root.append("span").text("Income thresholds vary by state (approximate county terciles).");
+    if(mode!=="obesity")root.append("span").text("Income groups use approximate thirds of counties in each state.");
     root.append("span").text("Gray = missing estimate");
     if(filter)root.append("button").attr("type","button").text("Clear legend selection").on("click",()=>{filter=null;renderLegend();highlight();});
   }
@@ -164,7 +165,7 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
     const token=++request;countyState=code;selected=null;hovered=null;filter=null;countyRows=[];geometry=null;updateIncomeThresholds();
     hideTip();$("national-view").hidden=true;$("county-view").hidden=false;
     $("map-title-metric").textContent="Obesity and income in "+state.name;$("map-title-year").textContent="2023";
-    $("map-title-group").textContent="Explore county-level obesity and economic conditions";
+    $("map-title-group").textContent="County obesity prevalence and median household income";
     $("county-state").value=code;$("county-status").textContent="Loading county data…";
     renderStateProfile(profileYear??getView().year,code);
     $("county-select").replaceChildren();choose(null);d3.select("#county-svg").selectAll("*").remove();renderLegend();
