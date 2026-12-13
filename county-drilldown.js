@@ -134,7 +134,7 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
       (mode==="obesity"?ol:il).forEach((v,i)=>svg.append("text").attr("x",99+i*83).attr("y",48).attr("text-anchor","middle").attr("font-size",11).text(v));
       svg.append("text").attr("x",175).attr("y",68).attr("text-anchor","middle").attr("font-size",12).text(mode==="obesity"?"Obesity prevalence":"Median household income");
     }
-    if(mode!=="obesity")root.append("span").text("Income thresholds vary by state (approximate county terciles).");
+    if(mode!=="obesity")root.append("span").text("Income groups use approximate thirds of counties in each state.");
     root.append("span").text("Gray = missing estimate");
     if(filter)root.append("button").attr("type","button").text("Clear legend selection").on("click",()=>{filter=null;renderLegend();highlight();});
   }
@@ -165,7 +165,7 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
     const token=++request;countyState=code;selected=null;hovered=null;filter=null;countyRows=[];geometry=null;updateIncomeThresholds();
     hideTip();$("national-view").hidden=true;$("county-view").hidden=false;
     $("map-title-metric").textContent="Obesity and income in "+state.name;$("map-title-year").textContent="2023";
-    $("map-title-group").textContent="Explore county-level obesity and economic conditions";
+    $("map-title-group").textContent="County obesity prevalence and median household income";
     $("county-state").value=code;$("county-status").textContent="Loading county data…";
     renderStateProfile(profileYear??getView().year,code);
     $("county-select").replaceChildren();choose(null);d3.select("#county-svg").selectAll("*").remove();renderLegend();

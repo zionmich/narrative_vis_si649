@@ -99,7 +99,6 @@ function buildChart(ordered){
    marks.filter(d=>finite(d[s.key])).append("circle").attr("cx",d=>s.scale(d[s.key])).attr("cy",rowHeight/2).attr("r",4.5).attr("fill",colors[s.key]).attr("stroke","var(--surface)").attr("stroke-width",1.5);
    if(s.key==="swamp")marks.filter(d=>!finite(d.swamp)).append("text").attr("class","small-label").attr("x",8).attr("y",rowHeight/2).attr("dy",".35em").text("No data");
  }
- // The separate axes have different units.
  marks.filter(d=>!finite(d.obesity)).append("text").attr("class","small-label").attr("x",width+12).attr("y",rowHeight/2).attr("dy",".35em").text("No 2024 obesity data");
  const tip=d3.select("body").append("div").attr("class","tooltip").style("position","fixed").style("pointer-events","none").style("opacity",0);
  function hover(event,d){

@@ -877,13 +877,13 @@ button.drill-button.secondary { width: auto; margin: 0; background: white; color
     </details></div>
     <div id="county-view" hidden>
       <div class="county-toolbar"><button id="county-back" class="drill-button secondary" type="button">← United States</button><label>State <select id="county-state"></select></label><label>Map measure <select id="county-mode"><option value="both">Income &amp; obesity</option><option value="obesity">Obesity only</option><option value="income">Income only</option></select></label></div>
-      <p class="county-vintage tiny">County obesity: 2023 model-based estimates (CDC PLACES 2025 release). Median household income: 2019–2023 ACS. County map uses a fixed snapshot.</p>
+      <p class="county-vintage tiny">County obesity: 2023 model-based estimates (CDC PLACES 2025 release). Median household income: 2019–2023 ACS.</p>
       <p id="county-status" class="county-vintage" role="status"></p>
       <div class="county-layout">
         <div class="county-map-panel"><svg id="county-svg" viewBox="0 0 650 500" role="img" aria-label="County choropleth"></svg><div id="county-key"></div></div>
         <aside class="county-side"><div class="county-selection"><span class="label">Selected county</span><label class="sr" for="county-select">Select county</label><select id="county-select"></select><h3 id="county-name">Select a county</h3><div class="county-metrics"><div><span>Obesity prevalence</span><strong id="county-obesity">N/A</strong></div><div><span>Median household income</span><strong id="county-income">N/A</strong></div></div></div>
-          <div class="profile-panel"><h4 id="state-profile-title">State obesity by income bracket</h4><p class="tiny">Obesity prevalence across six household income groups for the entire selected state.</p><label class="profile-year-label">BRFSS survey year <select id="profile-year"></select></label><svg id="state-profile" viewBox="0 0 360 238" aria-label="Selected state obesity prevalence by income group" role="img"></svg><p id="profile-readout" class="tiny"></p></div>
-          <p class="tiny county-caution">County selection changes the two county statistics above. The income-bracket chart always describes the entire state.</p>
+          <div class="profile-panel"><h4 id="state-profile-title">State obesity by income bracket</h4><p class="tiny">Obesity prevalence across six household income groups.</p><label class="profile-year-label">BRFSS survey year <select id="profile-year"></select></label><svg id="state-profile" viewBox="0 0 360 238" aria-label="Selected state obesity prevalence by income group" role="img"></svg><p id="profile-readout" class="tiny"></p></div>
+          <p class="tiny county-caution">The income-bracket chart describes the state, not the selected county.</p>
         </aside>
       </div>
       <p class="county-vintage tiny">Sources: <a href="https://data.cdc.gov/d/i46a-9kgh" target="_blank" rel="noopener">CDC PLACES</a> · <a href="https://data.census.gov/table/ACSDT5Y2023.B19013" target="_blank" rel="noopener">ACS income</a> · <a href="data/counties.csv" download>Download county data</a> · <a href="https://tigerweb.geo.census.gov/arcgis/rest/services/Generalized_ACS2023/State_County/MapServer/12" target="_blank" rel="noopener">Census county boundaries</a>.</p>
@@ -1244,8 +1244,8 @@ function renderTiles(list) {
         : (change > 0 ? "Up " : "Down ") + one(Math.abs(change)) + " pts from " + previousYear;
   }
   id("tile-national").textContent = formatMetric(national?.value);
-  id("tile-high-label").textContent = view.metric === "gap" ? "Highest signed gap" : "Highest state";
-  id("tile-low-label").textContent = view.metric === "gap" ? "Lowest signed gap" : "Lowest state";
+  id("tile-high-label").textContent = view.metric === "gap" ? "Highest income gap" : "Highest state";
+  id("tile-low-label").textContent = view.metric === "gap" ? "Lowest income gap" : "Lowest state";
   id("tile-national-note").textContent = note;
 
 // Include all tied states.

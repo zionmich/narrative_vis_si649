@@ -7,7 +7,7 @@ const fips=v=>String(v??"").trim().padStart(5,"0");
 export async function loadRetailers(){
  const url=new URL("./data/usda-retailers-2020.csv",import.meta.url);
  const r=await fetch(url);
- if(!r.ok)throw Error("Local retailer CSV unavailable (HTTP "+r.status+"). Generate it with python3 scripts/import_usda_retailers.py.");
+ if(!r.ok)throw Error("Could not load data/usda-retailers-2020.csv (HTTP "+r.status+"). Check that the file is present.");
  const lines=(await r.text()).trim().split(/\r?\n/);
  if(lines.shift()!=="fips,grocery,convenience,fast")throw Error("Invalid retailer CSV header");
  const counts=new Map();
