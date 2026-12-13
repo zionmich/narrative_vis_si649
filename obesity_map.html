@@ -781,7 +781,8 @@ button.drill-button.secondary { width: auto; margin: 0; background: white; color
 #county-key svg { width: min(100%, 370px); height: auto; }
 #county-key button { border: 1px solid #bcc9bf; background: white; border-radius: 4px; padding: 3px 7px; cursor:pointer; }
 #county-svg path { cursor:pointer; }
-#county-svg path:focus-visible { outline: none; stroke: #182f31; stroke-width: 3px; }
+#county-svg path:focus { outline: none; }
+#county-svg path:focus-visible { stroke: #182f31; stroke-width: 3px; }
 @media(max-width: 790px) { .county-layout { grid-template-columns: 1fr; } .county-side { border-left: 0; padding-left: 0; } }
 .home-back { display: inline-flex; align-items: center; margin-top: 16px; padding: 7px 13px; border: 1px solid var(--teal); border-radius: 4px; color: var(--teal); background: var(--panel); font-size: 13px; font-weight: 650; text-decoration: none; }
 .home-back:hover { background: var(--soft); }
