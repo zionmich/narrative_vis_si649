@@ -15,9 +15,9 @@ window.createCountyDrilldown = function({states, rows, getView, selectState, res
   let countyState = null, countyRows = [], selected = null, hovered = null, mode = "both", filter = null, request = 0, geometry = null, warning = "";
   const cache = new Map();
   const palette = [
-    ["#dcefe3","#86c5a0","#1f7a4f"],
-    ["#f6e4c8","#e2ab62","#b66a12"],
-    ["#f2d7d2","#d98272","#b6362e"]
+    ["#d6e4ef","#7ea9cb","#2c6a97"],
+    ["#f3dfcf","#dda06c","#b86a1e"],
+    ["#efd6d6","#d78686","#ab4148"]
   ];
   const oi = d3.scaleThreshold().domain([30,40]).range([0,1,2]);
   const ii = d3.scaleThreshold().domain([60000,90000]).range([0,1,2]);
